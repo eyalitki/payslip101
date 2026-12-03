@@ -3,6 +3,7 @@ layout: default
 title: דברי פתיחה
 description: תלוש השכר - מדריכים ומחשבונים למתחילים
 date: 2025-01-18 05:30:00 +0300
+last_modified_at: 2025-01-18 05:30:00 +0300
 permalink: /about/
 ---
 
