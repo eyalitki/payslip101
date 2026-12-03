@@ -365,3 +365,38 @@ a:hover { text-decoration: underline; }
 .site-footer-owner { display: block; font-weight: bold; }
 
 .site-footer-credits { color: #819198; }
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  margin-bottom: 1.5rem;
+  background-color: rgba(0, 0, 0, 0.045);
+  border-right: 3px solid #159957;
+  border-radius: 4px;
+  font-size: 0.92rem;
+  color: #3a4449;
+}
+
+.post-meta-updated {
+  color: #155799;
+}
+
+.post-meta-published,
+.post-meta-author {
+  color: #606c71;
+}
+
+.site-disclaimer {
+  margin-bottom: 1.25rem;
+  padding: 0.85rem 1rem;
+  background-color: rgba(0, 0, 0, 0.035);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 6px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #4a555b;
+  text-align: right;
+}

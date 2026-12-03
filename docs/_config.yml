@@ -31,12 +31,14 @@ logo: /assets/images/favicon.png
 
 author:
   name: Eyal Itkin
+  hebrew_name: אייל איטקין
   github: eyalitki
 
 social:
   name: Eyal Itkin
   links:
     - https://github.com/eyalitki
+    - https://www.linkedin.com/in/eyal-itkin-22387014a/
     - https://t.me/payslip101
 
 # Build settings

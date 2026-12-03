@@ -13,6 +13,9 @@
     <link rel="preload" href="/assets/fonts/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-muw.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
     {% include head-custom.html %}
+    {% if page.collection == 'posts' %}
+      {% include article-schema.html %}
+    {% endif %}
   </head>
 
   <!-- Google tag (gtag.js) -->
@@ -41,9 +44,24 @@
 
     <main id="content" class="main-content" role="main">
       <div dir="rtl">
+        {% if page.collection == 'posts' %}
+          {% assign modified_date = page.last_modified_at | default: page.updated %}
+          <div class="post-meta" aria-label="פרטי המאמר">
+            {% if modified_date %}
+              <span class="post-meta-updated"><strong>עודכן לאחרונה:</strong> <time datetime="{{ modified_date | date_to_xmlschema }}">{{ modified_date | date: "%d/%m/%Y" }}</time></span>
+            {% endif %}
+            {% if page.date %}
+              <span class="post-meta-published">פורסם: <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d/%m/%Y" }}</time></span>
+            {% endif %}
+            <span class="post-meta-author">מאת: <a href="/about/">{{ site.author.hebrew_name | default: "אייל איטקין" }}</a></span>
+          </div>
+        {% endif %}
         {{content}} 
       </div>
       <footer class="site-footer">
+        <div class="site-disclaimer" dir="rtl">
+          <strong>הבהרה:</strong> התוכן והמחשבונים באתר נועדו למטרות מידע ולימוד בלבד, ואינם מהווים ייעוץ מס, ייעוץ פנסיוני, השקעות או ייעוץ משפטי. מומלץ לאמת נתונים אישיים מול תלוש השכר, מסמכי התוכנית או איש מקצוע מוסמך.
+        </div>
         <div style="text-align: center;">
           <span class="site-footer-credits">
 	    <p>

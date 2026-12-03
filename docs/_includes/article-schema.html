@@ -1,0 +1,35 @@
+{% assign article_modified = page.last_modified_at | default: page.updated | default: page.date %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": {{ page.title | jsonify }},
+  "description": {{ page.description | default: site.description | strip_html | strip_newlines | jsonify }},
+  "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+  "url": {{ page.url | absolute_url | jsonify }},
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ page.url | absolute_url | jsonify }}
+  },
+  "image": {{ page.image | default: site.logo | absolute_url | jsonify }},
+  "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+  "dateModified": {{ article_modified | date_to_xmlschema | jsonify }},
+  "author": {
+    "@type": "Person",
+    "@id": {{ "/#author" | absolute_url | jsonify }},
+    "name": {{ site.author.name | default: "Eyal Itkin" | jsonify }},
+    "alternateName": {{ site.author.hebrew_name | default: "אייל איטקין" | jsonify }},
+    "url": {{ "/about/" | absolute_url | jsonify }},
+    "sameAs": {{ site.social.links | jsonify }}
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": {{ site.title | jsonify }},
+    "url": {{ "/" | absolute_url | jsonify }},
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ site.logo | absolute_url | jsonify }}
+    }
+  }
+}
+</script>
