@@ -400,3 +400,60 @@ a:hover { text-decoration: underline; }
   color: #4a555b;
   text-align: right;
 }
+
+.callout-box {
+  margin: 1.25rem 0;
+  padding: 0.85rem 1rem;
+  background-color: rgba(21, 153, 87, 0.08);
+  border-right: 3px solid #159957;
+  border-radius: 4px;
+}
+
+.callout-box p:last-child {
+  margin-bottom: 0;
+}
+
+.sources-box {
+  margin: 1.75rem 0 1.25rem;
+  padding: 0.85rem 1.1rem;
+  background-color: rgba(21, 87, 153, 0.06);
+  border-right: 3px solid #155799;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.sources-box ul,
+.sources-box p:last-child {
+  margin-bottom: 0;
+}
+
+.rtl-table-wrap {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+
+.main-content table.rtl-table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  background-color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+  font-size: 0.95rem;
+}
+
+.main-content table.rtl-table thead th {
+  background-color: rgba(21, 87, 153, 0.12);
+  color: #155799;
+  font-weight: bold;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.main-content table.rtl-table td {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.main-content table.rtl-table tbody tr:nth-child(even) {
+  background-color: rgba(0, 0, 0, 0.03);
+}
