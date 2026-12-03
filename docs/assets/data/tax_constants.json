@@ -1,0 +1,50 @@
+{
+  "year": 2026,
+  "credit_point_monthly": 242,
+  "avg_wage_income_tax": 13769,
+  "avg_wage_bituach_leumi": 12838,
+  "minimum_wage_monthly": 6443.85,
+  "pension_credit_income_cap": 9700,
+  "pension_credit_employee_cap": 679,
+  "pension_credit_rate": 0.35,
+  "pension_salary_cap": 27102,
+  "pension_employer_tax_cap_salary": 34423,
+  "pension_employer_max_rate_for_cap": 0.075,
+  "keren_hishtalmut_cap": 15712,
+  "severance_monthly_cap": 45600,
+  "employee_pension_rate": 0.06,
+  "employer_pension_rate": 0.065,
+  "employer_severance_rate": 0.0833,
+  "employee_kh_rate": 0.025,
+  "employer_kh_rate": 0.075,
+  "surtax_annual_threshold": 721560,
+  "surtax_monthly_threshold": 60130,
+  "surtax_rate": 0.03,
+  "surtax_capital_extra_rate": 0.02,
+  "capital_gains_rate": 0.25,
+  "income_tax_brackets": [
+    { "min": 0, "max": 7010, "rate": 0.10, "prior_tax": 0 },
+    { "min": 7010, "max": 10060, "rate": 0.14, "prior_tax": 701 },
+    { "min": 10060, "max": 19000, "rate": 0.20, "prior_tax": 1128 },
+    { "min": 19000, "max": 25100, "rate": 0.31, "prior_tax": 2916 },
+    { "min": 25100, "max": 46690, "rate": 0.35, "prior_tax": 4807 },
+    { "min": 46690, "max": 60130, "rate": 0.47, "prior_tax": 12363.5 },
+    { "min": 60130, "max": null, "rate": 0.50, "prior_tax": 18680.3 }
+  ],
+  "bituach_leumi_brackets": [
+    { "min": 0, "max": 7703, "bl_rate": 0.0104, "bl_prior": 0, "health_rate": 0.0323, "health_prior": 0 },
+    { "min": 7703, "max": 51910, "bl_rate": 0.07, "bl_prior": 80.1112, "health_rate": 0.0517, "health_prior": 248.8069 },
+    { "min": 51910, "max": null, "bl_rate": 0.0, "bl_prior": 3174.6012, "health_rate": 0.0, "health_prior": 2534.3088 }
+  ],
+  "credit_point_history": [
+    { "year": 2026, "monthly": 242 },
+    { "year": 2025, "monthly": 242 },
+    { "year": 2024, "monthly": 242 },
+    { "year": 2023, "monthly": 235 },
+    { "year": 2022, "monthly": 223 },
+    { "year": 2021, "monthly": 218 },
+    { "year": 2020, "monthly": 219 },
+    { "year": 2019, "monthly": 218 },
+    { "year": 2018, "monthly": 216 }
+  ]
+}
