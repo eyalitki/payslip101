@@ -3,7 +3,7 @@ layout: default
 title: "מחשבון RSU ומחשבון מס RSU – חישוב רווח נטו ומס בישראל"
 description: 'מחשבון RSU אינטראקטיבי לחישוב המס על מענקי מניות לפי סעיף 102 (לפני ואחרי 24 חודשים), מס הכנסה, ביטוח לאומי ומס רווח הון (25% בתוספת מס יסף) – 100% מקומי בדפדפן'
 date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 01:30:00 +0200
+last_modified_at: 2026-12-04 12:48:00 +0200
 permalink: /calculators/rsu/
 ---
 
@@ -177,7 +177,7 @@ permalink: /calculators/rsu/
   <ul>
     <li><a href="/post/מענקי-מניות-לעובדים-rsu/">מדריך RSU מפורט – כלל השנתיים, הבשלה ודוגמאות</a></li>
     <li><a href="/post/מענקי-מניות-לעובדים-סעיף-102/">סעיף 102 לפקודת מס הכנסה – מדריך מיסוי מענקי מניות</a></li>
-    <li><a href="/calculators/salary/">מחשבון שכר ברוטו לנטו והעלאה בשכר</a></li>
+    <li><a href="/calculators/salary/">מחשבון שכר ברוטו לנטו</a></li>
     <li><a href="/calculators/espp/">מחשבון ESPP – חישוב רווח נטו ומס לתוכנית רכישת מניות</a></li>
     <li><a target="_blank" rel="noopener noreferrer" href="https://www.nevo.co.il/law_html/law01/255_001.htm#Seif172">סעיף 102 לפקודת מס הכנסה (אתר נבו)</a></li>
   </ul>

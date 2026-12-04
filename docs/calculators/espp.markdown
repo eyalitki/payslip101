@@ -3,7 +3,7 @@ layout: default
 title: "מחשבון ESPP ומחשבון מס ESPP – חישוב רווח נטו ומס בישראל"
 description: 'מחשבון ESPP אינטראקטיבי לחישוב הרווח נטו, מס ההכנסה, ביטוח לאומי, מס רווח הון (כולל מס יסף) ומנגנון בחירת השער הנמוך – 100% מקומי בדפדפן'
 date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 01:30:00 +0200
+last_modified_at: 2026-12-04 12:48:00 +0200
 permalink: /calculators/espp/
 ---
 
@@ -211,7 +211,7 @@ permalink: /calculators/espp/
   <ul>
     <li><a href="/post/מענקי-מניות-לעובדים-espp/">מדריך ESPP מפורט – כל הדוגמאות, התרשימים והחריגים</a></li>
     <li><a href="/post/מענקי-מניות-לעובדים-סעיף-102/">סעיף 102 לפקודת מס הכנסה – מדריך מיסוי מענקי מניות</a></li>
-    <li><a href="/calculators/salary/">מחשבון שכר ברוטו לנטו והעלאה בשכר</a></li>
+    <li><a href="/calculators/salary/">מחשבון שכר ברוטו לנטו</a></li>
     <li><a href="/calculators/rsu/">מחשבון RSU – חישוב מס ונטו למענקי מניות</a></li>
     <li><a target="_blank" rel="noopener noreferrer" href="https://www.nevo.co.il/law_html/law01/255_001.htm#Seif172">סעיף 102 לפקודת מס הכנסה (אתר נבו)</a></li>
   </ul>

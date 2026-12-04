@@ -1,9 +1,9 @@
 ---
 layout: default
-title: "מחשבון שכר ברוטו לנטו והעלאה בשכר בישראל"
+title: "מחשבון שכר ברוטו לנטו בישראל"
 description: 'מחשבון שכר ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, ביטוח לאומי, מס בריאות, פנסיה, קרן השתלמות וכמה נטו נשאר מכל העלאה בשכר – 100% מקומי בדפדפן'
 date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 01:30:00 +0200
+last_modified_at: 2026-12-04 12:48:00 +0200
 permalink: /calculators/salary/
 ---
 
@@ -11,7 +11,7 @@ permalink: /calculators/salary/
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "מחשבון שכר ברוטו לנטו ומחשבון העלאה בשכר בישראל",
+  "name": "מחשבון שכר ברוטו לנטו בישראל",
   "url": "https://www.payslip101.info/calculators/salary/",
   "description": "מחשבון ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זקיפות הטבה, פנסיה, קרן השתלמות וכדאיות העלאה בשכר",
   "applicationCategory": "FinanceApplication",
