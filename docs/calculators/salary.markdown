@@ -40,6 +40,8 @@ permalink: /calculators/salary/
 
 **מחשבון השכר ברוטו לנטו** מחשב את השכר הנקי שייכנס לבנק לפי מדרגות המס לשנת 2026, כולל מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זיכוי מס לפנסיה, זקיפות הטבה מעל התקרה וסימולציית העלאה בשכר. להסבר המלא על כל סעיפי התלוש, ראו את [סיכום תלוש השכר](/post/סיכום_תלוש_השכר/).
 
+החישוב מדמה חודש שכר רגיל לפי שיעורי הביטוח לשכיר תושב ישראל מגיל 18 עד גיל הפרישה. הוא מניח הפקדות לפנסיה ולפיצויים בשיעורים שמופיעים בפירוט, על השכר שהוזן לתנאים סוציאליים.
+
 <div class="calc-privacy">
   <strong>פרטיות וקוד פתוח:</strong> כל החישובים מתבצעים מקומית בדפדפן — הנתונים שלכם לא נשלחים לשום שרת.
   קוד המחשבון פתוח לבדיקה ואימות ב-GitHub:
@@ -53,18 +55,18 @@ permalink: /calculators/salary/
     <div class="calc-grid">
       <div class="calc-field">
         <label for="salary-gross">שכר חודשי ברוטו לתנאים סוציאליים (ש"ח)</label>
-        <input id="salary-gross" type="number" min="0" step="500" value="25000">
+        <input id="salary-gross" type="number" min="0" step="0.01" value="25000" required>
         <span id="salary-tax-note" class="calc-hint">מדרגת מס שולית: 35% + ביטוח לאומי ובריאות: 12.17%</span>
       </div>
 
       <div class="calc-field">
         <label for="salary-raise">העלאה מבוקשת בשכר – סימולציה (ש"ח ברוטו)</label>
-        <input id="salary-raise" type="number" min="0" step="500" value="2000">
+        <input id="salary-raise" type="number" min="0" step="0.01" value="2000" required>
       </div>
 
       <div class="calc-field">
-        <label for="salary-credit-points">נקודות זיכוי (תושב/ת רגיל/ה: 2.25)</label>
-        <input id="salary-credit-points" type="number" min="0" step="0.25" value="2.25">
+        <label for="salary-credit-points">נקודות זיכוי</label>
+        <input id="salary-credit-points" type="number" min="0" step="any" value="2.25" required>
       </div>
 
       <div class="calc-field">
@@ -77,7 +79,7 @@ permalink: /calculators/salary/
         </select>
         <div id="salary-kh-custom-wrap" style="margin-top: 0.45rem;" hidden>
           <label for="salary-kh-custom-pct">אחוז מהשכר הקובע לקרן השתלמות (%)</label>
-          <input id="salary-kh-custom-pct" type="number" min="0" max="100" step="5" value="80">
+          <input id="salary-kh-custom-pct" type="number" min="0" max="100" step="any" value="80" required disabled>
         </div>
       </div>
 
@@ -91,28 +93,29 @@ permalink: /calculators/salary/
 
       <div class="calc-field">
         <label for="salary-disability-rate">תשלום מעסיק לאובדן כושר עבודה – א.כ.ע (%)</label>
-        <input id="salary-disability-rate" type="number" min="0" max="2.5" step="0.1" value="0">
+        <input id="salary-disability-rate" type="number" min="0" max="2.5" step="any" value="0" required>
         <span class="calc-hint">בפנסיה משלימה להשאיר על 0; בביטוח מנהלים לרוב 0.5%–1.5%</span>
       </div>
 
       <div class="calc-field">
         <label for="salary-unsocial">תוספות שוטפות ללא תנאים סוציאליים – נסיעות וכו' (ש"ח)</label>
-        <input id="salary-unsocial" type="number" min="0" step="100" value="0">
+        <input id="salary-unsocial" type="number" min="0" step="0.01" value="0" required>
       </div>
 
       <div class="calc-field">
         <label for="salary-extra-taxable">זקיפות הטבה נוספות בחודש – שווי רכב / תן ביס וכו' (ש"ח)</label>
-        <input id="salary-extra-taxable" type="number" min="0" step="100" value="0">
+        <input id="salary-extra-taxable" type="number" min="0" step="0.01" value="0" required>
       </div>
     </div>
   </form>
 
+  <div class="calc-warning calc-input-error" role="status" hidden>ערך חסר או לא תקין. בדקו את הערכים שהוזנו כדי לקבל תוצאה.</div>
   <div id="salary-surtax-warning" class="calc-warning" hidden></div>
 
   <div class="calc-results-grid" aria-live="polite">
     <div class="calc-stat calc-stat-primary">
       <span class="calc-stat-label">שכר נטו לבנק</span>
-      <span id="res-sal-net" class="calc-stat-value">16,122 ש"ח</span>
+      <span id="res-sal-net" class="calc-stat-value">16,122.00 ש"ח</span>
       <span class="calc-stat-sub"><span id="res-sal-net-ratio">64.5%</span> מתוך הברוטו (<span id="res-sal-gross">25,000 ש"ח</span>)</span>
     </div>
 
@@ -123,9 +126,9 @@ permalink: /calculators/salary/
     </div>
 
     <div class="calc-stat">
-      <span class="calc-stat-label">תוספת נטו מההעלאה (<span id="res-sal-raise-amt">2,000 ש"ח</span>)</span>
-      <span id="res-sal-raise-gain" class="calc-stat-value">817 ש"ח</span>
-      <span class="calc-stat-sub">נשאר בנטו <span id="res-sal-raise-kept">40.8%</span> (נטו חדש: <span id="res-sal-new-net">16,939 ש"ח</span>)</span>
+      <span class="calc-stat-label">תוספת נטו מההעלאה (<span id="res-sal-raise-amt">2,000.00 ש"ח</span>)</span>
+      <span id="res-sal-raise-gain" class="calc-stat-value">817.00 ש"ח</span>
+      <span class="calc-stat-sub">נשאר בנטו <span id="res-sal-raise-kept">40.8%</span> (נטו חדש: <span id="res-sal-new-net">16,939.00 ש"ח</span>)</span>
     </div>
   </div>
 
@@ -163,7 +166,7 @@ permalink: /calculators/salary/
       <strong id="res-sal-er-deposits">5,583 ש"ח</strong>
     </div>
     <div class="calc-breakdown-row">
-      <span>כמה נטו נשאר בשוליים (לשקל הבא של הברוטו)</span>
+      <span>נטו מהשקל הבא בברוטו (לפני עיגול הניכויים)</span>
       <strong id="res-sal-marginal-agorot">40.8 אג' נטו מכל שקל העלאה</strong>
     </div>
   </div>
@@ -179,7 +182,11 @@ permalink: /calculators/salary/
 1. **זקיפות הטבה מעל התקרה וא.כ.ע:** כאשר קרן ההשתלמות מופרשת על מלוא השכר או לפי אחוז מותאם מהשכר שעובר **15,712 ש"ח**, או כאשר הפקדות המעסיק לפנסיה, אובדן כושר עבודה (א.כ.ע על ביטוח המנהלים בלבד או על כל השכר) והפיצויים עוברות את תקרות המס, חלק המעסיק העודף מצטרף להכנסה החייבת במס הכנסה ובביטוח לאומי.
 2. **מס הכנסה וזיכויים:** המס מחושב לפי 7 מדרגות המס לשנת 2026, בניכוי שווי נקודות הזיכוי (242 ש"ח לנקודה) וניכוי של **35%** מזיכוי הפנסיה (עד תקרת הפקדת עובד של 679 ש"ח בחודש).
 3. **ביטוח לאומי וביטוח בריאות:** ניכוי מופחת עד 7,703 ש"ח, ניכוי מלא (**7.00% + 5.17%**) עד התקרה (**51,910 ש"ח**), ו-0% מעבר לה.
-4. **השפעת העלאה בשכר:** הסימולציה משווה את השכר הנקי לפני ואחרי ההעלאה המבוקשת, ומציגה כמה אגורות נטו נשארות מכל שקל נוסף בברוטו.
+4. **השפעת העלאה בשכר:** ההפרש בנטו מחושב לפי ניכויים מעוגלים לשקלים. האומדן לשקל הבא מחושב לפני עיגול הניכויים. בהעלאה קטנה, מעבר של ניכוי לשקל השלם הבא יכול להקטין זמנית את הנטו המוצג.
+
+## דוגמה מספרית (ערכי ברירת המחדל)
+
+בשכר ברוטו של **25,000 ש"ח**, עם 2.25 נקודות זיכוי וקרן השתלמות על מלוא השכר, הנטו החודשי הוא **16,122 ש"ח**. העלאה של **2,000 ש"ח** מביאה את הנטו ל-**16,939 ש"ח**, תוספת של **817 ש"ח**.
 
 <div class="sources-box">
   <strong>מקורות וקריאה נוספת:</strong>

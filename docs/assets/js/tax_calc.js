@@ -14,9 +14,10 @@
     severance_monthly_cap: 45600,
     employee_pension_rate: 0.06,
     employer_pension_rate: 0.065,
-    employer_severance_rate: 0.0833,
+    employer_severance_rate: 0.08333333333333333,
     employee_kh_rate: 0.025,
     employer_kh_rate: 0.075,
+    surtax_annual_threshold: 721560,
     surtax_monthly_threshold: 60130,
     surtax_rate: 0.03,
     surtax_capital_extra_rate: 0.02,
@@ -221,6 +222,56 @@
     };
   }
 
+  function calculateEquityTaxes(gross, ordinaryIncome, capitalGain, constants, surtaxMode, includeInsurance) {
+    var c = constants || FALLBACK_CONSTANTS;
+    var months = 12;
+    var before = calculatePayslip(gross, c, { roundTaxes: false });
+    var after = calculatePayslip(gross, c, {
+      additionalTaxable: ordinaryIncome / months,
+      roundTaxes: false
+    });
+    var annualSalary = before.taxableIncome * months;
+    var threshold = c.surtax_annual_threshold;
+
+    // The salary engine already includes 3% surtax on employment income.
+    // Separate that portion so an override can replace it and capital can use the remaining threshold.
+    var ordinarySurtax = c.surtax_rate * Math.min(ordinaryIncome, Math.max(0, annualSalary + ordinaryIncome - threshold));
+    var incomeTax = Math.max(0, (after.incomeTax - before.incomeTax) * months - ordinarySurtax);
+    var insurance = includeInsurance
+      ? ((after.bituachLeumi - before.bituachLeumi) + (after.healthTax - before.healthTax)) * months
+      : 0;
+    var capitalSurtax = 0;
+    if (surtaxMode === 'auto') {
+      capitalSurtax = c.surtax_rate * Math.min(capitalGain, Math.max(0, annualSalary + ordinaryIncome + capitalGain - threshold));
+      capitalSurtax += c.surtax_capital_extra_rate * Math.max(0, capitalGain - threshold);
+    } else {
+      var forceGeneralSurtax = surtaxMode === '3pct' || surtaxMode === '5pct_cg';
+      ordinarySurtax = forceGeneralSurtax ? ordinaryIncome * c.surtax_rate : 0;
+      capitalSurtax = forceGeneralSurtax ? capitalGain * c.surtax_rate : 0;
+      if (surtaxMode === '5pct_cg') capitalSurtax += capitalGain * c.surtax_capital_extra_rate;
+    }
+    return {
+      ordinaryTax: incomeTax + insurance + ordinarySurtax,
+      capitalTax: capitalGain * c.capital_gains_rate + capitalSurtax,
+      insurance: insurance
+    };
+  }
+
+  function showCalculatorInputState(form, resultIsFinite) {
+    var valid = form.checkValidity() && resultIsFinite;
+    var card = form.parentElement;
+    card.querySelector('.calc-input-error').hidden = valid;
+    if (!valid) {
+      card.querySelectorAll('[id^="res-"]').forEach(function (element) {
+        element.textContent = 'לא זמין';
+      });
+      card.querySelectorAll('.calc-warning:not(.calc-input-error)').forEach(function (element) {
+        element.hidden = true;
+      });
+    }
+    return valid;
+  }
+
   function loadConstants() {
     if (typeof fetch !== 'function') {
       return Promise.resolve(FALLBACK_CONSTANTS);
@@ -265,6 +316,8 @@
     calculatePayslip: calculatePayslip,
     marginalNetAgorot: marginalNetAgorot,
     getMarginalRates: getMarginalRates,
+    calculateEquityTaxes: calculateEquityTaxes,
+    showCalculatorInputState: showCalculatorInputState,
     loadConstants: loadConstants,
     formatNumber: formatNumber,
     formatILS: formatILS,

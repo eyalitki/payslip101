@@ -16,28 +16,6 @@
 
     var rates = Tax.getMarginalRates(grossMonthly, c, true);
 
-    // Base ordinary income tax rate (before surtax override)
-    var baseItRate = rates.incomeTaxRate;
-    if (rates.inSurtax && baseItRate >= 0.50) {
-      baseItRate = 0.47;
-    }
-
-    var applySurtax3 = false;
-    var applyCgExtra2 = false;
-    if (surtaxMode === 'auto') {
-      applySurtax3 = rates.inSurtax;
-    } else if (surtaxMode === '3pct') {
-      applySurtax3 = true;
-    } else if (surtaxMode === '5pct_cg') {
-      applySurtax3 = true;
-      applyCgExtra2 = true;
-    }
-
-    var ordinaryItRate = baseItRate + (applySurtax3 ? c.surtax_rate : 0);
-    var blRate = includeBL ? rates.blCombinedRate : 0;
-    var ordinaryRate = Math.min(0.85, ordinaryItRate + blRate);
-    var cgRate = c.capital_gains_rate + (applySurtax3 ? c.surtax_rate : 0) + (applyCgExtra2 ? c.surtax_capital_extra_rate : 0);
-
     var grossSaleUSD = shares * salePrice;
     var ordinaryBaseUSD = 0;
     var capitalGainBaseUSD = 0;
@@ -50,26 +28,30 @@
       capitalGainBaseUSD = 0;
     }
 
-    var ordinaryTaxUSD = ordinaryBaseUSD * ordinaryRate;
-    var capitalGainTaxUSD = capitalGainBaseUSD * cgRate;
+    var ordinaryBaseILS = ordinaryBaseUSD * usdIls;
+    var capitalGainBaseILS = capitalGainBaseUSD * usdIls;
+    var taxes = Tax.calculateEquityTaxes(grossMonthly, ordinaryBaseILS, capitalGainBaseILS, c, surtaxMode, includeBL);
+    var ordinaryTaxUSD = taxes.ordinaryTax / usdIls;
+    var capitalGainTaxUSD = taxes.capitalTax / usdIls;
     var totalTaxUSD = ordinaryTaxUSD + capitalGainTaxUSD;
     var netProceedsUSD = grossSaleUSD - totalTaxUSD;
     var effectiveTaxRate = grossSaleUSD > 0 ? totalTaxUSD / grossSaleUSD : 0;
 
     return {
       rates: rates,
-      ordinaryRate: ordinaryRate,
-      cgRate: cgRate,
+      ordinaryRate: ordinaryBaseILS > 0 ? taxes.ordinaryTax / ordinaryBaseILS : null,
+      cgRate: capitalGainBaseILS > 0 ? taxes.capitalTax / capitalGainBaseILS : null,
       grossSaleUSD: grossSaleUSD,
       grossSaleILS: grossSaleUSD * usdIls,
       ordinaryBaseUSD: ordinaryBaseUSD,
-      ordinaryBaseILS: ordinaryBaseUSD * usdIls,
+      ordinaryBaseILS: ordinaryBaseILS,
       capitalGainBaseUSD: capitalGainBaseUSD,
-      capitalGainBaseILS: capitalGainBaseUSD * usdIls,
+      capitalGainBaseILS: capitalGainBaseILS,
       ordinaryTaxUSD: ordinaryTaxUSD,
-      ordinaryTaxILS: ordinaryTaxUSD * usdIls,
+      ordinaryTaxILS: taxes.ordinaryTax,
       capitalGainTaxUSD: capitalGainTaxUSD,
-      capitalGainTaxILS: capitalGainTaxUSD * usdIls,
+      capitalGainTaxILS: taxes.capitalTax,
+      insuranceILS: taxes.insurance,
       totalTaxUSD: totalTaxUSD,
       totalTaxILS: totalTaxUSD * usdIls,
       netProceedsUSD: netProceedsUSD,
@@ -104,7 +86,11 @@
     }
 
     function render() {
-      var res = calculateRSU(readInputs(), activeConstants);
+      var inputs = readInputs();
+      getEl('rsu-grant-price').disabled = !inputs.holding24m;
+      var res = calculateRSU(inputs, activeConstants);
+      var valid = Number.isSafeInteger(inputs.shares) && Number.isFinite(res.netProceedsILS);
+      if (!Tax.showCalculatorInputState(form, valid)) return;
       getEl('res-rsu-net-ils').textContent = Tax.formatILS(res.netProceedsILS, 0);
       getEl('res-rsu-net-usd').textContent = Tax.formatUSD(res.netProceedsUSD, 2);
       getEl('res-rsu-gross-ils').textContent = Tax.formatILS(res.grossSaleILS, 0);
@@ -113,18 +99,13 @@
       getEl('res-rsu-total-tax-usd').textContent = Tax.formatUSD(res.totalTaxUSD, 2);
       getEl('res-rsu-effective-rate').textContent = Tax.formatPct(res.effectiveTaxRate, 1);
       getEl('res-rsu-ordinary-base-ils').textContent = Tax.formatILS(res.ordinaryBaseILS, 0);
-      getEl('res-rsu-ordinary-rate').textContent = Tax.formatPct(res.ordinaryRate, 2);
+      getEl('res-rsu-ordinary-rate').textContent = res.ordinaryRate === null ? 'לא חל' : Tax.formatPct(res.ordinaryRate, 2);
       getEl('res-rsu-ordinary-tax-ils').textContent = Tax.formatILS(res.ordinaryTaxILS, 0);
       getEl('res-rsu-cg-base-ils').textContent = Tax.formatILS(res.capitalGainBaseILS, 0);
-      getEl('res-rsu-cg-rate').textContent = Tax.formatPct(res.cgRate, 1);
+      getEl('res-rsu-cg-rate').textContent = res.cgRate === null ? 'לא חל' : Tax.formatPct(res.cgRate, 1);
       getEl('res-rsu-cg-tax-ils').textContent = Tax.formatILS(res.capitalGainTaxILS, 0);
 
-      var blNote = getEl('rsu-bl-note');
-      if (res.rates.aboveBlCeiling) {
-        blNote.textContent = 'מעל תקרת ביטוח לאומי (' + Tax.formatILS(activeConstants.bituach_leumi_brackets[1].max) + ') – 0% ביטוח לאומי/בריאות';
-      } else {
-        blNote.textContent = 'מדרגת מס שולית: ' + Tax.formatPct(res.rates.incomeTaxRate, 0) + ' + ביטוח לאומי ובריאות: ' + Tax.formatPct(res.rates.blCombinedRate, 2);
-      }
+      getEl('res-rsu-insurance-ils').textContent = inputs.includeBituachLeumi ? Tax.formatILS(res.insuranceILS, 0) : 'לא נכלל';
 
       var lossNote = getEl('rsu-loss-warning');
       if (res.isLossSale) {

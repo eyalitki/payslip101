@@ -14,7 +14,7 @@
   "severance_monthly_cap": 45600,
   "employee_pension_rate": 0.06,
   "employer_pension_rate": 0.065,
-  "employer_severance_rate": 0.0833,
+  "employer_severance_rate": 0.08333333333333333,
   "employee_kh_rate": 0.025,
   "employer_kh_rate": 0.075,
   "surtax_annual_threshold": 721560,

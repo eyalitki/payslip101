@@ -20,27 +20,6 @@
 
     var rates = Tax.getMarginalRates(grossMonthly, c, true);
 
-    var baseItRate = rates.incomeTaxRate;
-    if (rates.inSurtax && baseItRate >= 0.50) {
-      baseItRate = 0.47;
-    }
-
-    var applySurtax3 = false;
-    var applyCgExtra2 = false;
-    if (surtaxMode === 'auto') {
-      applySurtax3 = rates.inSurtax;
-    } else if (surtaxMode === '3pct') {
-      applySurtax3 = true;
-    } else if (surtaxMode === '5pct_cg') {
-      applySurtax3 = true;
-      applyCgExtra2 = true;
-    }
-
-    var ordinaryItRate = baseItRate + (applySurtax3 ? c.surtax_rate : 0);
-    var blRate = includeBL ? rates.blCombinedRate : 0;
-    var ordinaryRate = Math.min(0.85, ordinaryItRate + blRate);
-    var cgRate = c.capital_gains_rate + (applySurtax3 ? c.surtax_rate : 0) + (applyCgExtra2 ? c.surtax_capital_extra_rate : 0);
-
     var monthlyContribILS = grossMonthly * (contribPct / 100);
     var totalContribILS = monthlyContribILS * periodMonths;
     var totalContribUSD = totalContribILS / usdIls;
@@ -52,7 +31,13 @@
 
     var basePriceUSD = hasLookback ? Math.min(startPrice, purchasePrice) : purchasePrice;
     var effectivePurchasePriceUSD = basePriceUSD * (1 - discountPct / 100);
-    var shares = effectivePurchasePriceUSD > 0 ? Math.floor(totalContribUSD / effectivePurchasePriceUSD) : 0;
+    var affordableShares = totalContribUSD / effectivePurchasePriceUSD;
+    var nearestWholeShare = Math.round(affordableShares);
+    // Allow for the floating-point error from converting the budget and applying the discount.
+    var shareTolerance = 4 * Number.EPSILON * affordableShares;
+    var shares = Math.abs(affordableShares - nearestWholeShare) <= shareTolerance
+      ? nearestWholeShare
+      : Math.floor(affordableShares);
     var actualCostUSD = shares * effectivePurchasePriceUSD;
     var actualCostILS = actualCostUSD * usdIls;
     var leftoverUSD = Math.max(0, totalContribUSD - actualCostUSD);
@@ -63,14 +48,10 @@
 
     var ordinaryBaseUSD = 0;
     var capitalGainBaseUSD = 0;
-    var ordinaryTaxUSD = 0;
-    var capitalGainTaxUSD = 0;
 
     if (track === 'no_trustee') {
       ordinaryBaseUSD = Math.max(0, purchasePrice - effectivePurchasePriceUSD) * shares;
       capitalGainBaseUSD = Math.max(0, salePrice - purchasePrice) * shares;
-      ordinaryTaxUSD = ordinaryBaseUSD * ordinaryRate;
-      capitalGainTaxUSD = capitalGainBaseUSD * cgRate;
     } else if (track === 'trustee_102_24m') {
       if (salePrice >= purchasePrice) {
         ordinaryBaseUSD = Math.max(0, purchasePrice - effectivePurchasePriceUSD) * shares;
@@ -79,16 +60,17 @@
         ordinaryBaseUSD = (salePrice - effectivePurchasePriceUSD) * shares;
         capitalGainBaseUSD = 0;
       }
-      ordinaryTaxUSD = ordinaryBaseUSD * ordinaryRate;
-      capitalGainTaxUSD = capitalGainBaseUSD * cgRate;
     } else {
       // trustee_102_early (< 24 months)
       ordinaryBaseUSD = Math.max(0, salePrice - effectivePurchasePriceUSD) * shares;
       capitalGainBaseUSD = 0;
-      ordinaryTaxUSD = ordinaryBaseUSD * ordinaryRate;
-      capitalGainTaxUSD = 0;
     }
 
+    var ordinaryBaseILS = ordinaryBaseUSD * usdIls;
+    var capitalGainBaseILS = capitalGainBaseUSD * usdIls;
+    var taxes = Tax.calculateEquityTaxes(grossMonthly, ordinaryBaseILS, capitalGainBaseILS, c, surtaxMode, includeBL);
+    var ordinaryTaxUSD = taxes.ordinaryTax / usdIls;
+    var capitalGainTaxUSD = taxes.capitalTax / usdIls;
     var totalTaxUSD = ordinaryTaxUSD + capitalGainTaxUSD;
     var netProceedsUSD = grossSaleUSD - totalTaxUSD;
     var netProfitUSD = netProceedsUSD - actualCostUSD;
@@ -99,8 +81,8 @@
 
     return {
       rates: rates,
-      ordinaryRate: ordinaryRate,
-      cgRate: cgRate,
+      ordinaryRate: ordinaryBaseILS > 0 ? taxes.ordinaryTax / ordinaryBaseILS : null,
+      cgRate: capitalGainBaseILS > 0 ? taxes.capitalTax / capitalGainBaseILS : null,
       monthlyContribILS: monthlyContribILS,
       totalContribILS: totalContribILS,
       totalContribUSD: totalContribUSD,
@@ -120,9 +102,10 @@
       ordinaryBaseUSD: ordinaryBaseUSD,
       capitalGainBaseUSD: capitalGainBaseUSD,
       ordinaryTaxUSD: ordinaryTaxUSD,
-      ordinaryTaxILS: ordinaryTaxUSD * usdIls,
+      ordinaryTaxILS: taxes.ordinaryTax,
       capitalGainTaxUSD: capitalGainTaxUSD,
-      capitalGainTaxILS: capitalGainTaxUSD * usdIls,
+      capitalGainTaxILS: taxes.capitalTax,
+      insuranceILS: taxes.insurance,
       totalTaxUSD: totalTaxUSD,
       totalTaxILS: totalTaxILS,
       netProceedsUSD: netProceedsUSD,
@@ -164,7 +147,11 @@
     }
 
     function render() {
-      var res = calculateESPP(readInputs(), activeConstants);
+      var inputs = readInputs();
+      getEl('espp-start-price').disabled = !inputs.hasLookback;
+      var res = calculateESPP(inputs, activeConstants);
+      var valid = Number.isSafeInteger(res.shares) && Number.isFinite(res.netProfitILS);
+      if (!Tax.showCalculatorInputState(form, valid)) return;
       getEl('res-espp-net-profit-ils').textContent = Tax.formatILS(res.netProfitILS, 0);
       getEl('res-espp-net-profit-usd').textContent = Tax.formatUSD(res.netProfitUSD, 2);
       getEl('res-espp-roi').textContent = Tax.formatPct(res.roiPct, 1);
@@ -177,17 +164,12 @@
       getEl('res-espp-actual-cost-ils').textContent = Tax.formatILS(res.actualCostILS, 0);
       getEl('res-espp-leftover-ils').textContent = Tax.formatILS(res.leftoverILS, 0);
       getEl('res-espp-leftover-usd').textContent = Tax.formatUSD(res.leftoverUSD, 2);
-      getEl('res-espp-ordinary-rate').textContent = Tax.formatPct(res.ordinaryRate, 2);
+      getEl('res-espp-ordinary-rate').textContent = res.ordinaryRate === null ? 'לא חל' : Tax.formatPct(res.ordinaryRate, 2);
       getEl('res-espp-ordinary-tax-ils').textContent = Tax.formatILS(res.ordinaryTaxILS, 0);
-      getEl('res-espp-cg-rate').textContent = Tax.formatPct(res.cgRate, 1);
+      getEl('res-espp-cg-rate').textContent = res.cgRate === null ? 'לא חל' : Tax.formatPct(res.cgRate, 1);
       getEl('res-espp-cg-tax-ils').textContent = Tax.formatILS(res.capitalGainTaxILS, 0);
 
-      var blNote = getEl('espp-bl-note');
-      if (res.rates.aboveBlCeiling) {
-        blNote.textContent = 'מעל תקרת ביטוח לאומי (' + Tax.formatILS(activeConstants.bituach_leumi_brackets[1].max) + ') – 0% ביטוח לאומי/בריאות';
-      } else {
-        blNote.textContent = 'מדרגת מס שולית: ' + Tax.formatPct(res.rates.incomeTaxRate, 0) + ' + ביטוח לאומי ובריאות: ' + Tax.formatPct(res.rates.blCombinedRate, 2);
-      }
+      getEl('res-espp-insurance-ils').textContent = inputs.includeBituachLeumi ? Tax.formatILS(res.insuranceILS, 0) : 'לא נכלל';
 
       var capWarn = getEl('espp-irs-warning');
       if (res.exceedsIrsCap) {

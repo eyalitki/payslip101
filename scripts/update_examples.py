@@ -193,8 +193,9 @@ def compute_replacements(c: dict[str, Any]) -> tuple[dict[str, str], dict[str, s
         min_w * c["employee_pension_rate"] * c["pension_credit_rate"], 2
     )
 
-    pay_30k = calculate_payslip(30000.0, c, credit_points=2.25, full_kh=True, round_taxes=True)
-    pay_20k = calculate_payslip(20000.0, c, credit_points=2.25, full_kh=True, round_taxes=False)
+    pay_30k = calculate_payslip(30000.0, c, credit_points=3.25, full_kh=True, round_taxes=True)
+    pay_20k = calculate_payslip(20000.0, c, credit_points=2.75, full_kh=True, round_taxes=False)
+    pay_veteran_10k = calculate_payslip(10000.0, c, credit_points=2.25 + 0.5 + 2, full_kh=True)
 
     bl_b0, bl_b1, bl_b2 = c["bituach_leumi_brackets"]
     bl_max_ded = bl_b2["bl_prior"] + bl_b2["health_prior"]
@@ -230,6 +231,7 @@ def compute_replacements(c: dict[str, Any]) -> tuple[dict[str, str], dict[str, s
         "min_wage_tax_after_credits": fmt_dec(min_tax_after_cp, 2),
         "min_wage_pension_credit": fmt_dec(min_pens_credit, 2),
         "hightech_30k_income_tax": fmt_int(pay_30k["income_tax"]),
+        "veteran_10k_income_tax": fmt_int(pay_veteran_10k["income_tax"]),
         "it_b1_max": fmt_int(c["income_tax_brackets"][0]["max"]),
         "it_b6_min_plus1": fmt_int(c["income_tax_brackets"][5]["min"] + 1),
         "surtax_annual": fmt_int(c["surtax_annual_threshold"]),
@@ -335,6 +337,7 @@ _JS_SCALAR_KEYS = (
     "employer_severance_rate",
     "employee_kh_rate",
     "employer_kh_rate",
+    "surtax_annual_threshold",
     "surtax_monthly_threshold",
     "surtax_rate",
     "surtax_capital_extra_rate",

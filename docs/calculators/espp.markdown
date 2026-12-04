@@ -40,6 +40,8 @@ permalink: /calculators/espp/
 
 **מחשבון ESPP בישראל** מאפשר לחשב תוך שניות כמה מניות תרכשו, כמה מס הכנסה וביטוח לאומי ינוכו מהטבת הרכישה, כמה מס רווח הון תשלמו במכירה, ומה יהיה הרווח הנקי בנטו – לפי מדרגות המס המעודכנות לשנת 2026. להסבר המעמיק על כל הכללים, ראו את [מדריך ESPP מפורט](/post/מענקי-מניות-לעובדים-espp/).
 
+החישוב מניח שנת מס מלאה (ינואר–דצמבר) עם שכר חודשי קבוע ומכירה אחת של כל המניות שנרכשו בתקופה. כדי להעריך את תוספת מס ההכנסה, הביטוח הלאומי וביטוח הבריאות, החלק שמסווג כהכנסת עבודה נפרס שווה בשווה על פני 12 חודשים, בהתאם לברירות המחדל של מחשבון השכר.
+
 <div class="calc-privacy">
   <strong>פרטיות וקוד פתוח:</strong> כל החישובים מתבצעים מקומית בדפדפן — הנתונים שלכם לא נשלחים לשום שרת.
   קוד המחשבון פתוח לבדיקה ואימות ב-GitHub:
@@ -53,8 +55,7 @@ permalink: /calculators/espp/
     <div class="calc-grid">
       <div class="calc-field">
         <label for="espp-gross">שכר חודשי ברוטו לתנאים סוציאליים (ש"ח)</label>
-        <input id="espp-gross" type="number" min="0" step="500" value="30000">
-        <span id="espp-bl-note" class="calc-hint">מדרגת מס שולית: 35% + ביטוח לאומי ובריאות: 12.17%</span>
+        <input id="espp-gross" type="number" min="0" step="0.01" value="30000" required>
       </div>
 
       <div class="calc-field">
@@ -68,43 +69,43 @@ permalink: /calculators/espp/
 
       <div class="calc-field">
         <label for="espp-contrib-pct">אחוז הפרשה מהברוטו (%)</label>
-        <input id="espp-contrib-pct" type="number" min="1" max="25" step="1" value="15">
+        <input id="espp-contrib-pct" type="number" min="0" max="25" step="any" value="15" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-period-months">אורך תקופת הצבירה (חודשים)</label>
-        <input id="espp-period-months" type="number" min="1" max="24" step="1" value="6">
+        <input id="espp-period-months" type="number" min="1" max="24" step="1" value="6" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-discount-pct">אחוז הנחה בתוכנית (%)</label>
-        <input id="espp-discount-pct" type="number" min="0" max="50" step="1" value="15">
+        <input id="espp-discount-pct" type="number" min="0" max="50" step="any" value="15" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-usd-ils">שער דולר-שקל (USD/ILS)</label>
-        <input id="espp-usd-ils" type="number" min="1" step="0.05" value="3.25">
+        <input id="espp-usd-ils" type="number" min="0.1" step="any" value="3.25" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-start-price">שער המניה בתחילת התקופה ($)</label>
-        <input id="espp-start-price" type="number" min="0.01" step="1" value="100">
+        <input id="espp-start-price" type="number" min="0.01" step="0.01" value="100" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-purchase-price">שער המניה ביום הרכישה ($)</label>
-        <input id="espp-purchase-price" type="number" min="0.01" step="1" value="120">
+        <input id="espp-purchase-price" type="number" min="0.01" step="0.01" value="120" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-sale-price">שער המניה במכירה ($)</label>
-        <input id="espp-sale-price" type="number" min="0" step="1" value="130">
+        <input id="espp-sale-price" type="number" min="0" step="0.01" value="130" required>
       </div>
 
       <div class="calc-field">
         <label for="espp-surtax">מס יסף (הכנסות גבוהות מעל 721,560 ש"ח בשנה)</label>
         <select id="espp-surtax">
-          <option value="auto" selected>אוטומטי לפי השכר החודשי</option>
+          <option value="auto" selected>אוטומטי לפי השכר השנתי והעסקה</option>
           <option value="none">ללא מס יסף (0%)</option>
           <option value="3pct">כולל מס יסף רגיל (+3%)</option>
           <option value="5pct_cg">כולל מס יסף הוני מוגדל (+3% פירותי / +5% הוני)</option>
@@ -125,6 +126,7 @@ permalink: /calculators/espp/
     </div>
   </form>
 
+  <div class="calc-warning calc-input-error" role="status" hidden>ערך חסר או לא תקין. בדקו את הערכים שהוזנו כדי לקבל תוצאה.</div>
   <div id="espp-irs-warning" class="calc-warning" hidden></div>
   <div id="espp-loss-warning" class="calc-warning" hidden></div>
 
@@ -170,11 +172,15 @@ permalink: /calculators/espp/
       <strong><span id="res-espp-leftover-ils">204 ש"ח</span> (<span id="res-espp-leftover-usd">$62.69</span>)</strong>
     </div>
     <div class="calc-breakdown-row">
-      <span>מס פירותי על הטבת הרכישה (שיעור משולב: <span id="res-espp-ordinary-rate">47.17%</span>)</span>
+      <span>מס על הכנסת עבודה (שיעור אפקטיבי: <span id="res-espp-ordinary-rate">47.17%</span>)</span>
       <strong id="res-espp-ordinary-tax-ils">5,205 ש"ח</strong>
     </div>
     <div class="calc-breakdown-row">
-      <span>מס רווח הון על העלייה מהרכישה עד המכירה (שיעור: <span id="res-espp-cg-rate">25.0%</span>)</span>
+      <span>מתוכו ביטוח לאומי וביטוח בריאות</span>
+      <strong id="res-espp-insurance-ils">1,343 ש"ח</strong>
+    </div>
+    <div class="calc-breakdown-row">
+      <span>מס רווח הון (שיעור אפקטיבי: <span id="res-espp-cg-rate">25.0%</span>)</span>
       <strong id="res-espp-cg-tax-ils">788 ש"ח</strong>
     </div>
   </div>
@@ -187,9 +193,9 @@ permalink: /calculators/espp/
 
 ## איך מחושב המס במחשבון ESPP?
 
-חישוב המיסוי על תוכנית ESPP בישראל תלוי בשני גורמים עיקריים: **המסלול של התוכנית** (ללא נאמן או עם נאמן לפי סעיף 102) ו**מדרגת המס השולית + ביטוח לאומי** של העובד לפי שכרו ברוטו.
+מסלול התוכנית קובע איזה חלק מהעסקה מסווג כהכנסת עבודה ואיזה חלק כרווח הון. על הכנסת העבודה מוצג ההפרש בין המסים והביטוח עם ההטבה ובלעדיה, בהנחת 2.25 נקודות זיכוי, קרן השתלמות על מלוא השכר וללא תוספות שכר או זקיפות שהוזנו בנפרד. במצב אוטומטי, מס היסף מחושב רק על ההכנסה שמעל הספים השנתיים. בחירה ידנית מחילה את תוספת מס היסף שנבחרה על מלוא הרכיב הרלוונטי בעסקה.
 
-1. **ללא נאמן (טופס 927 – המסלול הנפוץ בארץ):** במועד רכישת המניות נוצר אירוע מס מיידי בתלוש השכר על פער ההטבה שבין מחיר השוק ביום הרכישה לבין מחיר הקנייה בפועל (כולל הנחת ה-15% ורווח ה-Lookback). סכום זה ממוסה כהכנסת עבודה (מס שולי + ביטוח לאומי ובריאות עד התקרה של 51,910 ש"ח). כל עליית ערך נוספת מיום הרכישה ועד למכירה ממוסה ב-**25% מס רווח הון** (בתוספת 3%–5% מס יסף לבעלי הכנסות גבוהות).
+1. **ללא נאמן (טופס 927 – המסלול הנפוץ בארץ):** במועד רכישת המניות נוצר אירוע מס מיידי בתלוש השכר על פער ההטבה שבין מחיר השוק ביום הרכישה לבין מחיר הקנייה בפועל (כולל ההנחה ורווח ה-Lookback). על הכנסת העבודה חלות מדרגות מס הכנסה ומדרגות הביטוח, עד לתקרת הביטוח החודשית של 51,910 ש"ח. עליית ערך נוספת מיום הרכישה ועד למכירה ממוסה ב-**25% מס רווח הון**, בתוספת מס יסף כשחל.
 2. **עם נאמן לפי סעיף 102 (טופס 926):** אין אירוע מס בעת הרכישה, והמס נדחה למועד המכירה. אם המניות הוחזקו **24 חודשים ומעלה** ממועד הרכישה, ההטבה המקורית ממוסה כהכנסת עבודה והרווח שמעבר לשווי ביום הרכישה ממוסה ב-**25% מס רווח הון** (בתוספת 3%–5% מס יסף לבעלי הכנסות גבוהות). מכירה לפני תום 24 החודשים ממוסה במלואה כהכנסת עבודה.
 3. **רכישת מניות שלמות והחזרת עודף:** תוכניות ESPP רוכשות **מניות שלמות בלבד** (עגל מטה). הסכום הקטן שלא הספיק למניה שלמה נוספת מוחזר לעובד בתלוש השכר הקרוב או מועבר לתקופת הצבירה הבאה, ולכן חישוב המס והרווח מתבסס על מספר המניות השלמות שנרכשו בפועל.
 

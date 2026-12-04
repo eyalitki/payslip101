@@ -175,6 +175,7 @@ def build_svg(
         f'<line x1="{RIGHT}" y1="{TOP}" x2="{RIGHT}" y2="{BOTTOM}" stroke="#cbd5e1" stroke-width="1.1" />'
     )
 
+    grid_str = "\n  ".join(grid_lines)
     overlay_str = "\n  ".join(overlays)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="100%" role="img" aria-label="{html.escape(title)}">
   <style>
@@ -185,7 +186,7 @@ def build_svg(
   <text x="{LEFT}" y="{TOP - 14}" text-anchor="middle" direction="rtl" font-size="12.5" fill="#6b7280">אגורות נטו</text>
   <text x="{WIDTH / 2:.1f}" y="{BOTTOM + 48}" text-anchor="middle" direction="rtl" font-size="13" fill="#6b7280">שכר חודשי ברוטו (ש"ח)</text>
 
-  {"\n  ".join(grid_lines)}
+  {grid_str}
 
   <polygon points="{area_pts}" fill="rgba(43, 120, 228, 0.24)" />
   <polyline points="{line_pts}" fill="none" stroke="#2b78e4" stroke-width="2.6" stroke-linejoin="round" />

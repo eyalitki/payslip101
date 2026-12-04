@@ -86,11 +86,18 @@
       var customWrap = getEl('salary-kh-custom-wrap');
       if (customWrap) {
         customWrap.hidden = inputs.khMode !== 'custom';
+        getEl('salary-kh-custom-pct').disabled = customWrap.hidden;
       }
       var res = calculateSalaryAndRaise(inputs, activeConstants);
+      var valid = Number.isFinite(res.current.net) && Number.isFinite(res.afterRaise.net);
+      var hint = getEl('salary-tax-note');
+      if (!Tax.showCalculatorInputState(form, valid)) {
+        hint.textContent = '';
+        return;
+      }
       var cur = res.current;
 
-      getEl('res-sal-net').textContent = Tax.formatILS(cur.net, 0);
+      getEl('res-sal-net').textContent = Tax.formatILS(cur.net, 2);
       getEl('res-sal-net-ratio').textContent = Tax.formatPct(cur.netRatio, 1);
       getEl('res-sal-gross').textContent = Tax.formatILS(cur.totalGrossCash, 0);
 
@@ -98,10 +105,10 @@
       getEl('res-sal-total-taxes').textContent = Tax.formatILS(cur.totalTaxes, 0);
       getEl('res-sal-emp-ded').textContent = Tax.formatILS(cur.employeeDeductions, 0);
 
-      getEl('res-sal-raise-amt').textContent = Tax.formatILS(res.raiseAmount, 0);
-      getEl('res-sal-raise-gain').textContent = Tax.formatILS(res.raiseNetGain, 0);
+      getEl('res-sal-raise-amt').textContent = Tax.formatILS(res.raiseAmount, 2);
+      getEl('res-sal-raise-gain').textContent = Tax.formatILS(res.raiseNetGain, 2);
       getEl('res-sal-raise-kept').textContent = Tax.formatPct(res.raiseKeptRatio, 1);
-      getEl('res-sal-new-net').textContent = Tax.formatILS(res.afterRaise.net, 0);
+      getEl('res-sal-new-net').textContent = Tax.formatILS(res.afterRaise.net, 2);
 
       getEl('res-sal-taxable-income').textContent = Tax.formatILS(cur.taxableIncome, 0);
       getEl('res-sal-zkifa').textContent = Tax.formatILS(cur.zkifaTotal, 0);
@@ -113,7 +120,6 @@
       getEl('res-sal-er-deposits').textContent = Tax.formatILS(cur.employerDepositsTotal, 0);
       getEl('res-sal-marginal-agorot').textContent = Tax.formatNumber(res.marginalAgorot, 1) + ' אג\' נטו מכל שקל העלאה';
 
-      var hint = getEl('salary-tax-note');
       if (res.aboveBlCeiling) {
         hint.textContent = 'מדרגת מס שולית: ' + Tax.formatPct(cur.marginalItRate, 0) + ' · מעל תקרת ביטוח לאומי (' + Tax.formatILS(activeConstants.bituach_leumi_brackets[1].max, 0) + ')';
       } else {

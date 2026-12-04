@@ -1,0 +1,413 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+const constants = require('../docs/assets/data/tax_constants.json');
+const Tax = require('../docs/assets/js/tax_calc');
+const { calculateRSU } = require('../docs/assets/js/rsu_calculator');
+const { calculateESPP } = require('../docs/assets/js/espp_calculator');
+const { calculateSalaryAndRaise } = require('../docs/assets/js/salary_calculator');
+
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+function assertAmount(actual, expected) {
+  assert.equal(Tax.excelRound(actual, 2), expected);
+}
+
+function normalizeBidi(text) {
+  return String(text).replace(/[\u200e\u200f]/g, '');
+}
+
+function parseAttributes(attrText) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)(?:\s*=\s*"([^"]*)")?/g;
+  let match;
+  while ((match = re.exec(attrText)) !== null) {
+    attrs[match[1]] = match[2] !== undefined ? match[2] : true;
+  }
+  return attrs;
+}
+
+async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
+  const md = fs.readFileSync(path.join(REPO_ROOT, markdownRelPath), 'utf8');
+  const cardStart = md.indexOf('<div class="calc-card">');
+  assert.ok(cardStart !== -1, `Missing .calc-card in ${markdownRelPath}`);
+  const ctaStart = md.indexOf('<div class="calc-sheets-cta">', cardStart);
+  const cardHtml = ctaStart !== -1 ? md.slice(cardStart, ctaStart) : md.slice(cardStart);
+
+  const elementsById = new Map();
+  const controls = [];
+  const warningElements = [];
+  const resElements = [];
+  const staticResDefaults = {};
+  const listeners = { input: [], change: [] };
+
+  const formMatch = cardHtml.match(/<form\b([^>]*)>([\s\S]*?)<\/form>/);
+  assert.ok(formMatch, `Missing <form> in ${markdownRelPath}`);
+  const formAttrs = parseAttributes(formMatch[1]);
+  const formHtml = formMatch[2];
+
+  for (const m of formHtml.matchAll(/<input\b([^>]*)>/g)) {
+    const attrs = parseAttributes(m[1]);
+    const el = {
+      tagName: 'INPUT',
+      id: attrs.id,
+      type: attrs.type || 'text',
+      value: attrs.value !== undefined ? String(attrs.value) : '',
+      min: attrs.min !== undefined ? Number(attrs.min) : null,
+      max: attrs.max !== undefined ? Number(attrs.max) : null,
+      step: attrs.step !== undefined ? String(attrs.step) : null,
+      required: Boolean(attrs.required),
+      disabled: Boolean(attrs.disabled),
+      checked: Boolean(attrs.checked)
+    };
+    controls.push(el);
+    if (el.id) elementsById.set(el.id, el);
+  }
+
+  for (const m of formHtml.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)) {
+    const attrs = parseAttributes(m[1]);
+    const options = [];
+    for (const om of m[2].matchAll(/<option\b([^>]*)>/g)) {
+      const oAttrs = parseAttributes(om[1]);
+      options.push({
+        value: oAttrs.value !== undefined ? String(oAttrs.value) : '',
+        selected: Boolean(oAttrs.selected)
+      });
+    }
+    const chosen = options.find((opt) => opt.selected) || options[0] || { value: '' };
+    const el = {
+      tagName: 'SELECT',
+      id: attrs.id,
+      value: chosen.value,
+      disabled: Boolean(attrs.disabled)
+    };
+    controls.push(el);
+    if (el.id) elementsById.set(el.id, el);
+  }
+
+  for (const m of cardHtml.matchAll(/<div\b([^>]*)>/g)) {
+    const attrs = parseAttributes(m[1]);
+    const classes = attrs.class ? String(attrs.class).split(/\s+/).filter(Boolean) : [];
+    const el = {
+      tagName: 'DIV',
+      id: attrs.id || null,
+      classes,
+      hidden: Boolean(attrs.hidden),
+      textContent: ''
+    };
+    if (el.id) elementsById.set(el.id, el);
+    if (classes.includes('calc-warning')) warningElements.push(el);
+  }
+
+  const taxNoteMatch = cardHtml.match(/<span\b([^>]*\bid="salary-tax-note"[^>]*)>([^<]*)<\/span>/);
+  if (taxNoteMatch) {
+    const attrs = parseAttributes(taxNoteMatch[1]);
+    elementsById.set('salary-tax-note', {
+      tagName: 'SPAN',
+      id: 'salary-tax-note',
+      hidden: Boolean(attrs.hidden),
+      textContent: taxNoteMatch[2]
+    });
+  }
+
+  for (const m of cardHtml.matchAll(/<(span|strong)\b([^>]*\bid="(res-[^"]+)"[^>]*)>([^<]*)<\/\1>/g)) {
+    const attrs = parseAttributes(m[2]);
+    const el = {
+      tagName: m[1].toUpperCase(),
+      id: m[3],
+      hidden: Boolean(attrs.hidden),
+      textContent: m[4]
+    };
+    resElements.push(el);
+    elementsById.set(el.id, el);
+    staticResDefaults[el.id] = m[4];
+  }
+
+  const card = {
+    querySelector(selector) {
+      if (selector === '.calc-input-error') {
+        return warningElements.find((el) => el.classes.includes('calc-input-error')) || null;
+      }
+      throw new Error(`Unsupported querySelector in mock DOM: ${selector}`);
+    },
+    querySelectorAll(selector) {
+      if (selector === '[id^="res-"]') {
+        return resElements;
+      }
+      if (selector === '.calc-warning:not(.calc-input-error)') {
+        return warningElements.filter((el) => !el.classes.includes('calc-input-error'));
+      }
+      throw new Error(`Unsupported querySelectorAll in mock DOM: ${selector}`);
+    }
+  };
+
+  const form = {
+    tagName: 'FORM',
+    id: formAttrs.id,
+    parentElement: card,
+    addEventListener(eventName, handler) {
+      if (!listeners[eventName]) listeners[eventName] = [];
+      listeners[eventName].push(handler);
+    },
+    dispatchEvent(eventName) {
+      for (const handler of listeners[eventName] || []) {
+        handler();
+      }
+    },
+    checkValidity() {
+      for (const el of controls) {
+        if (el.disabled) continue;
+        if (el.tagName === 'INPUT' && el.type === 'number') {
+          const raw = String(el.value ?? '').trim();
+          if (el.required && raw === '') return false;
+          if (raw === '') continue;
+          const num = Number(raw);
+          if (!Number.isFinite(num)) return false;
+          if (el.min !== null && num < el.min) return false;
+          if (el.max !== null && num > el.max) return false;
+          if (el.step !== null && el.step !== 'any') {
+            const step = Number(el.step);
+            const base = el.min !== null ? el.min : 0;
+            const steps = (num - base) / step;
+            if (Math.abs(steps - Math.round(steps)) > 1e-7) return false;
+          }
+        }
+      }
+      return true;
+    }
+  };
+  elementsById.set(form.id, form);
+
+  const mockDocument = {
+    readyState: 'complete',
+    getElementById(id) {
+      return elementsById.get(id) || null;
+    },
+    addEventListener() {}
+  };
+
+  const sandbox = { document: mockDocument, console };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+
+  const taxSrc = fs.readFileSync(path.join(REPO_ROOT, 'docs/assets/js/tax_calc.js'), 'utf8');
+  const calcSrc = fs.readFileSync(path.join(REPO_ROOT, calcScriptRelPath), 'utf8');
+  vm.runInContext(taxSrc, sandbox, { filename: 'tax_calc.js' });
+  vm.runInContext(calcSrc, sandbox, { filename: path.basename(calcScriptRelPath) });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  return {
+    form,
+    elementsById,
+    resElements,
+    staticResDefaults,
+    errorBanner: card.querySelector('.calc-input-error'),
+    get(id) {
+      return elementsById.get(id);
+    },
+    setValue(id, value) {
+      this.get(id).value = String(value);
+      form.dispatchEvent('input');
+    },
+    setSelect(id, value) {
+      this.get(id).value = String(value);
+      form.dispatchEvent('change');
+    },
+    setChecked(id, checked) {
+      this.get(id).checked = Boolean(checked);
+      form.dispatchEvent('change');
+    }
+  };
+}
+
+test('RSU walks across the annual employment brackets and into general surtax', () => {
+  const result = calculateRSU({
+    grossMonthly: 30000, shares: 1000, salePrice: 400 / 3.25, usdIls: 3.25,
+    holding24m: false, includeBituachLeumi: false
+  }, constants);
+  assertAmount(result.ordinaryTaxILS, 167048.48);
+  assert.equal(result.capitalGainTaxILS, 0);
+});
+
+test('RSU and ESPP insurance is limited to the remaining room in 12 months', () => {
+  const rsu = calculateRSU({
+    grossMonthly: 48000, shares: 100, grantPrice: 100, salePrice: 100,
+    usdIls: 3.25, holding24m: true
+  }, constants);
+  const espp = calculateESPP({
+    grossMonthly: 48000, contribPct: 15, periodMonths: 6, discountPct: 15,
+    hasLookback: true, startPrice: 100, purchasePrice: 120, salePrice: 120,
+    usdIls: 3.25, track: 'no_trustee'
+  }, constants);
+  const statutoryCapRoom = (51910 - 51159.87) * 12 * 0.1217;
+  assertAmount(rsu.insuranceILS, Tax.excelRound(statutoryCapRoom, 2));
+  assertAmount(espp.insuranceILS, Tax.excelRound(statutoryCapRoom, 2));
+});
+
+test('capital surtaxes use combined income and capital-only thresholds in auto mode', () => {
+  const mixed = Tax.calculateEquityTaxes(30000, 200000, 250000, constants, 'auto', false);
+  const capitalOnly = Tax.calculateEquityTaxes(0, 0, 800000, constants, 'auto', false);
+  const forced = Tax.calculateEquityTaxes(0, 0, 1000, constants, '5pct_cg', false);
+
+  assertAmount(mixed.capitalTax, 65538.98);
+  assertAmount(capitalOnly.capitalTax, 203922);
+  assertAmount(forced.capitalTax, 300);
+});
+
+test('equity calculation uses unused default credits and supports explicit surtax overrides', () => {
+  assertAmount(Tax.calculateEquityTaxes(0, 1000, 0, constants, 'auto', false).ordinaryTax, 0);
+  assertAmount(Tax.calculateEquityTaxes(65000, 1000, 1000, constants, 'none', false).ordinaryTax, 470);
+  assertAmount(Tax.calculateEquityTaxes(65000, 1000, 1000, constants, '3pct', false).capitalTax, 280);
+  assert.deepEqual(
+    Tax.calculateEquityTaxes(30000, 400000, 800000, undefined, 'auto', true),
+    Tax.calculateEquityTaxes(30000, 400000, 800000, constants, 'auto', true)
+  );
+});
+
+test('ESPP buys all affordable whole shares at an exact decimal boundary', () => {
+  const inputs = {
+    grossMonthly: 6448, contribPct: 15, periodMonths: 6, discountPct: 0,
+    purchasePrice: 29.76, salePrice: 29.76, usdIls: 3.25
+  };
+  const exact = calculateESPP(inputs, constants);
+  assert.equal(exact.shares, 60);
+  assertAmount(exact.leftoverUSD, 0);
+  assert.equal(calculateESPP({ ...inputs, grossMonthly: 6447.99 }, constants).shares, 59);
+});
+
+test('salary reaches the severance threshold at ₪45,600 and preserves rounded small raises', () => {
+  assertAmount(Tax.calculatePayslip(45600, constants).sevTaxable, 0);
+  assertAmount(Tax.calculatePayslip(45601, constants).sevTaxable, 0.08);
+  const raise = calculateSalaryAndRaise({ grossMonthly: 6517, raiseAmount: 1, khMode: 'none' }, constants);
+  assertAmount(raise.raiseNetGain, -0.06);
+  assert.equal(raise.marginalAgorot, 89.7);
+});
+
+test('the revised credit point examples use their stated entitlements', () => {
+  assert.equal(Tax.calculatePayslip(30000, constants, { creditPoints: 3.25 }).incomeTax, 5873);
+  assert.equal(Tax.calculatePayslip(10000, constants, { creditPoints: 4.75 }).incomeTax, 0);
+  assertAmount(Tax.calculatePayslip(20000, constants, { creditPoints: 2.75, roundTaxes: false }).incomeTax, 2422.55);
+});
+
+test('rendered calculator defaults match static markdown values on load', async () => {
+  const pages = [
+    ['docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js'],
+    ['docs/calculators/rsu.markdown', 'docs/assets/js/rsu_calculator.js'],
+    ['docs/calculators/espp.markdown', 'docs/assets/js/espp_calculator.js']
+  ];
+  for (const [mdPath, jsPath] of pages) {
+    const page = await mountCalculatorPage(mdPath, jsPath);
+    assert.equal(page.errorBanner.hidden, true, `Expected no error banner on ${mdPath}`);
+    for (const el of page.resElements) {
+      assert.equal(el.textContent, page.staticResDefaults[el.id], `Static mismatch for ${el.id} in ${mdPath}`);
+    }
+  }
+});
+
+test('RSU form validates inputs, disables inactive grant price, and restores valid results', async () => {
+  const page = await mountCalculatorPage('docs/calculators/rsu.markdown', 'docs/assets/js/rsu_calculator.js');
+
+  page.setValue('rsu-grant-price', '');
+  assert.equal(page.errorBanner.hidden, false);
+  assert.equal(page.get('rsu-loss-warning').hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('rsu-grant-price', '100');
+  assert.equal(page.errorBanner.hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, page.staticResDefaults[el.id]);
+
+  page.setValue('rsu-shares', '10.5');
+  assert.equal(page.errorBanner.hidden, false);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('rsu-shares', '100');
+  assert.equal(page.errorBanner.hidden, true);
+
+  page.setChecked('rsu-holding-24m', false);
+  assert.equal(page.get('rsu-grant-price').disabled, true);
+  page.setValue('rsu-grant-price', '');
+  assert.equal(page.errorBanner.hidden, true);
+  assert.equal(page.get('res-rsu-cg-rate').textContent, 'לא חל');
+
+  page.setChecked('rsu-holding-24m', true);
+  assert.equal(page.get('rsu-grant-price').disabled, false);
+  assert.equal(page.errorBanner.hidden, false);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('rsu-grant-price', '99.95');
+  page.setValue('rsu-sale-price', '130.25');
+  assert.equal(page.errorBanner.hidden, true);
+  assert.notEqual(page.get('res-rsu-net-ils').textContent, 'לא זמין');
+});
+
+test('ESPP form validates bounds, disables inactive start price, and handles decimal boundaries', async () => {
+  const page = await mountCalculatorPage('docs/calculators/espp.markdown', 'docs/assets/js/espp_calculator.js');
+
+  page.setValue('espp-contrib-pct', '100');
+  assert.equal(page.errorBanner.hidden, false);
+  assert.equal(page.get('espp-irs-warning').hidden, true);
+  assert.equal(page.get('espp-loss-warning').hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('espp-contrib-pct', '15');
+  assert.equal(page.errorBanner.hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, page.staticResDefaults[el.id]);
+
+  page.setChecked('espp-lookback', false);
+  assert.equal(page.get('espp-start-price').disabled, true);
+  page.setValue('espp-start-price', '');
+  assert.equal(page.errorBanner.hidden, true);
+  assert.notEqual(page.get('res-espp-shares').textContent, 'לא זמין');
+
+  page.setChecked('espp-lookback', true);
+  assert.equal(page.get('espp-start-price').disabled, false);
+  assert.equal(page.errorBanner.hidden, false);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('espp-start-price', '100');
+  page.setChecked('espp-lookback', false);
+  page.setValue('espp-gross', '6448');
+  page.setValue('espp-discount-pct', '0');
+  page.setValue('espp-purchase-price', '29.76');
+  page.setValue('espp-sale-price', '29.76');
+  assert.equal(page.errorBanner.hidden, true);
+  assert.equal(page.get('res-espp-shares').textContent, '60 מניות שלמות');
+});
+
+test('Salary form toggles custom KH field, validates blank inputs, and formats small raises', async () => {
+  const page = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js');
+
+  page.setValue('salary-gross', '');
+  assert.equal(page.errorBanner.hidden, false);
+  assert.equal(page.get('salary-tax-note').textContent, '');
+  assert.equal(page.get('salary-surtax-warning').hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setValue('salary-gross', '25000');
+  assert.equal(page.errorBanner.hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, page.staticResDefaults[el.id]);
+
+  page.setSelect('salary-kh-mode', 'custom');
+  assert.equal(page.get('salary-kh-custom-wrap').hidden, false);
+  assert.equal(page.get('salary-kh-custom-pct').disabled, false);
+
+  page.setValue('salary-kh-custom-pct', '');
+  assert.equal(page.errorBanner.hidden, false);
+  for (const el of page.resElements) assert.equal(el.textContent, 'לא זמין');
+
+  page.setSelect('salary-kh-mode', 'full');
+  assert.equal(page.get('salary-kh-custom-wrap').hidden, true);
+  assert.equal(page.get('salary-kh-custom-pct').disabled, true);
+  assert.equal(page.errorBanner.hidden, true);
+  for (const el of page.resElements) assert.equal(el.textContent, page.staticResDefaults[el.id]);
+
+  page.setValue('salary-gross', '6517');
+  page.setValue('salary-raise', '1');
+  page.setSelect('salary-kh-mode', 'none');
+  assert.equal(page.errorBanner.hidden, true);
+  assert.equal(normalizeBidi(page.get('res-sal-raise-gain').textContent), '-0.06 ש"ח');
+  assert.equal(page.get('res-sal-marginal-agorot').textContent, "89.7 אג' נטו מכל שקל העלאה");
+});

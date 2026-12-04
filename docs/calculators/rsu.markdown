@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "מחשבון RSU ומחשבון מס RSU – חישוב מס סעיף 102 ונטו לבנק"
+title: "מחשבון RSU ומחשבון מס RSU – חישוב רווח נטו ומס בישראל"
 description: 'מחשבון RSU אינטראקטיבי לחישוב המס על מענקי מניות לפי סעיף 102 (לפני ואחרי 24 חודשים), מס הכנסה, ביטוח לאומי ומס רווח הון (25% בתוספת מס יסף) – 100% מקומי בדפדפן'
 date: 2026-12-04 01:30:00 +0200
 last_modified_at: 2026-12-04 01:30:00 +0200
@@ -40,6 +40,8 @@ permalink: /calculators/rsu/
 
 **מחשבון RSU בישראל** מחשב כמה מס הכנסה, ביטוח לאומי, מס רווח הון ומס יסף תשלמו בעת מכירת מניות RSU, וכמה כסף נטו ייכנס בפועל לחשבון הבנק לפי סעיף 102 ומדרגות המס לשנת 2026. להסבר מלא על תקופות הבשלה וכלל השנתיים, ראו את [מדריך RSU מפורט](/post/מענקי-מניות-לעובדים-rsu/).
 
+החישוב מניח שנת מס מלאה (ינואר–דצמבר) עם שכר חודשי קבוע ומכירה אחת של כל המניות שהוזנו. כדי להעריך את תוספת מס ההכנסה, הביטוח הלאומי וביטוח הבריאות, החלק שמסווג כהכנסת עבודה נפרס שווה בשווה על פני 12 חודשים, בהתאם לברירות המחדל של מחשבון השכר.
+
 <div class="calc-privacy">
   <strong>פרטיות וקוד פתוח:</strong> כל החישובים מתבצעים מקומית בדפדפן — הנתונים שלכם לא נשלחים לשום שרת.
   קוד המחשבון פתוח לבדיקה ואימות ב-GitHub:
@@ -53,34 +55,33 @@ permalink: /calculators/rsu/
     <div class="calc-grid">
       <div class="calc-field">
         <label for="rsu-gross">שכר חודשי ברוטו לתנאים סוציאליים (ש"ח)</label>
-        <input id="rsu-gross" type="number" min="0" step="500" value="30000">
-        <span id="rsu-bl-note" class="calc-hint">מדרגת מס שולית: 35% + ביטוח לאומי ובריאות: 12.17%</span>
+        <input id="rsu-gross" type="number" min="0" step="0.01" value="30000" required>
       </div>
 
       <div class="calc-field">
         <label for="rsu-shares">כמות מניות למכירה</label>
-        <input id="rsu-shares" type="number" min="0" step="1" value="100">
+        <input id="rsu-shares" type="number" min="0" step="1" value="100" required>
       </div>
 
       <div class="calc-field">
         <label for="rsu-grant-price">שער המניה בהענקה – ממוצע 30 ימי מסחר ($)</label>
-        <input id="rsu-grant-price" type="number" min="0" step="1" value="100">
+        <input id="rsu-grant-price" type="number" min="0" step="0.01" value="100" required>
       </div>
 
       <div class="calc-field">
         <label for="rsu-sale-price">שער המניה במכירה ($)</label>
-        <input id="rsu-sale-price" type="number" min="0" step="1" value="130">
+        <input id="rsu-sale-price" type="number" min="0" step="0.01" value="130" required>
       </div>
 
       <div class="calc-field">
         <label for="rsu-usd-ils">שער דולר-שקל (USD/ILS)</label>
-        <input id="rsu-usd-ils" type="number" min="1" step="0.05" value="3.25">
+        <input id="rsu-usd-ils" type="number" min="0.1" step="any" value="3.25" required>
       </div>
 
       <div class="calc-field">
         <label for="rsu-surtax">מס יסף (הכנסות גבוהות מעל 721,560 ש"ח בשנה)</label>
         <select id="rsu-surtax">
-          <option value="auto" selected>אוטומטי לפי השכר החודשי</option>
+          <option value="auto" selected>אוטומטי לפי השכר השנתי והעסקה</option>
           <option value="none">ללא מס יסף (0%)</option>
           <option value="3pct">כולל מס יסף רגיל (+3%)</option>
           <option value="5pct_cg">כולל מס יסף הוני מוגדל (+3% פירותי / +5% הוני)</option>
@@ -101,6 +102,7 @@ permalink: /calculators/rsu/
     </div>
   </form>
 
+  <div class="calc-warning calc-input-error" role="status" hidden>ערך חסר או לא תקין. בדקו את הערכים שהוזנו כדי לקבל תוצאה.</div>
   <div id="rsu-loss-warning" class="calc-warning" hidden></div>
 
   <div class="calc-results-grid" aria-live="polite">
@@ -129,15 +131,19 @@ permalink: /calculators/rsu/
       <strong id="res-rsu-ordinary-base-ils">32,500 ש"ח</strong>
     </div>
     <div class="calc-breakdown-row">
-      <span>מס פירותי (שיעור משולב: <span id="res-rsu-ordinary-rate">47.17%</span>)</span>
+      <span>מס על הכנסת עבודה (שיעור אפקטיבי: <span id="res-rsu-ordinary-rate">47.17%</span>)</span>
       <strong id="res-rsu-ordinary-tax-ils">15,330 ש"ח</strong>
+    </div>
+    <div class="calc-breakdown-row">
+      <span>מתוכו ביטוח לאומי וביטוח בריאות</span>
+      <strong id="res-rsu-insurance-ils">3,955 ש"ח</strong>
     </div>
     <div class="calc-breakdown-row">
       <span>רווח הון (עליית ערך מעל שער ההענקה) – בסיס למס</span>
       <strong id="res-rsu-cg-base-ils">9,750 ש"ח</strong>
     </div>
     <div class="calc-breakdown-row">
-      <span>מס רווח הון (שיעור: <span id="res-rsu-cg-rate">25.0%</span>)</span>
+      <span>מס רווח הון (שיעור אפקטיבי: <span id="res-rsu-cg-rate">25.0%</span>)</span>
       <strong id="res-rsu-cg-tax-ils">2,438 ש"ח</strong>
     </div>
   </div>
@@ -149,6 +155,8 @@ permalink: /calculators/rsu/
 </div>
 
 ## איך מחושב המס במחשבון RSU?
+
+על הכנסת העבודה מוצג ההפרש בין המסים והביטוח עם המכירה ובלעדיה, בהנחת 2.25 נקודות זיכוי, קרן השתלמות על מלוא השכר וללא תוספות שכר או זקיפות שהוזנו בנפרד. במצב אוטומטי, מס היסף מחושב רק על ההכנסה שמעל הספים השנתיים. בחירה ידנית מחילה את תוספת מס היסף שנבחרה על מלוא הרכיב הרלוונטי בעסקה.
 
 במסלול הוני עם נאמן לפי **סעיף 102 לפקודת מס הכנסה**, אין אירוע מס בעת ההענקה או בעת ההבשלה – המס משולם רק במכירה:
 
