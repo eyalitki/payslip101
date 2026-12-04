@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the 5 progressive Israeli gross-to-net marginal SVG charts from tax_constants.json."""
+"""Generate the 7 progressive Israeli gross-to-net and tax-bracket SVG charts."""
 
 from __future__ import annotations
 
@@ -272,9 +272,368 @@ def generate_all(constants: dict[str, Any], out_dir: Path) -> list[Path]:
     for filename, overlays in outputs.items():
         svg_text = build_svg(title, curve, overlays)
         dest = out_dir / filename
-        dest.write_text(svg_text, encoding="utf-8")
+        with dest.open("w", encoding="utf-8", newline="\n") as f:
+            f.write(svg_text)
         written.append(dest)
+
+    mountain_dest = out_dir / "tax-brackets-mountain.svg"
+    with mountain_dest.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_mountain_svg())
+    written.append(mountain_dest)
+
+    real_dest = out_dir / "tax-brackets-real.svg"
+    with real_dest.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(build_real_brackets_svg(constants))
+    written.append(real_dest)
     return written
+
+
+def build_mountain_svg() -> str:
+    """Build the RTL stepped mountain-segments illustration for income tax brackets."""
+    w, h = 960, 520
+    m_left, m_right, m_top, m_bottom = 80, 910, 74, 456
+    plot_w = m_right - m_left
+    plot_h = m_bottom - m_top
+    max_km = 40.0
+    max_rate = 48.0
+
+    def mx(km: float) -> float:
+        return m_left + (km / max_km) * plot_w
+
+    def my(rate: float) -> float:
+        return m_bottom - (rate / max_rate) * plot_h
+
+    title = 'המחשת מדרגות מס: "נטל הטיפוס" לפי מקטעים בהר'
+
+    grid: list[str] = []
+    for yv in range(0, int(max_rate) + 1, 10):
+        yp = my(yv)
+        grid.append(
+            f'<line x1="{m_left}" y1="{yp:.1f}" x2="{m_right}" y2="{yp:.1f}" '
+            f'stroke="#cbd5e1" stroke-width="1.1" />'
+        )
+        grid.append(
+            f'<text x="{m_left - 10}" y="{yp + 5:.1f}" text-anchor="end" '
+            f'font-size="14" fill="#4b5563">{yv}</text>'
+        )
+
+    for xv in (0, 10, 20, 26, 30, 32, 40):
+        xp = mx(xv)
+        if xv in (10, 20, 30, 40):
+            grid.append(
+                f'<line x1="{xp:.1f}" y1="{m_top}" x2="{xp:.1f}" y2="{m_bottom}" '
+                f'stroke="#cbd5e1" stroke-width="1.1" />'
+            )
+        color = "#16a34a" if xv == 26 else ("#d97706" if xv == 32 else "#4b5563")
+        weight = "700" if xv in (26, 32) else "400"
+        grid.append(
+            f'<text x="{xp:.1f}" y="{m_bottom + 24}" text-anchor="middle" '
+            f'font-size="13.5" font-weight="{weight}" fill="{color}">{xv}</text>'
+        )
+
+    # Stepped mountain profile (after easing segment 3 from 30 to 25 min/km)
+    step_pts = [
+        (0, 0), (0, 10), (10, 10),
+        (10, 20), (20, 20),
+        (20, 25), (30, 25),
+        (30, 40), (40, 40),
+        (40, 0),
+    ]
+    area_pts = " ".join(f"{mx(x):.2f},{my(y):.2f}" for x, y in step_pts)
+    top_pts = " ".join(f"{mx(x):.2f},{my(y):.2f}" for x, y in step_pts[1:-1])
+
+    # Purple helpers zone (0..6.4 km at height 10)
+    x_help_end = mx(6.4)
+    y_seg1 = my(10)
+    # Segment 3 savings bands (20..26 and 26..30 between rate 25 and 30)
+    x20, x26, x30, x32 = mx(20), mx(26), mx(30), mx(32)
+    y25, y30, y40 = my(25), my(30), my(40)
+
+    callout_helpers = render_callout(
+        172, 276, 86, 34, [(x_help_end, y_seg1)],
+        ['עוזרים לפי מנוי (נק\' זיכוי)', 'עוצרים כאן (\u200e~6.4\u200e ק"מ)'],
+        "#8e44ad",
+    )
+    callout_26 = render_callout(
+        475, 145, 104, 34, [(mx(23), y30), (x26, y25)],
+        ['מטפס 26 ק"מ (26K)', 'חוסך 30 דקות (6×5)'],
+        "#16a34a",
+    )
+    callout_32 = render_callout(
+        792, 106, 114, 30, [(x32, y40)],
+        ['מטפס 32 ק"מ (32K)', 'חוסך 50 דקות (כל המקטע!)'],
+        "#d97706",
+    )
+
+    grid_str = "\n  ".join(grid)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="{html.escape(title)}">
+  <style>
+    text {{ font-family: 'Open Sans', Arial, Helvetica, sans-serif; }}
+  </style>
+  <rect x="0" y="0" width="{w}" height="{h}" rx="8" fill="#ffffff" />
+  <text x="{w / 2:.1f}" y="38" text-anchor="middle" direction="rtl" font-size="21" font-weight="700" fill="#4b5563">{html.escape(title)}</text>
+  <text x="115" y="{m_top - 14}" text-anchor="middle" direction="rtl" font-size="12.5" fill="#6b7280">מאמץ לק"מ (דק') ≈ מס שולי</text>
+  <text x="{(m_left + m_right) / 2:.1f}" y="{m_bottom + 48}" text-anchor="middle" direction="rtl" font-size="13" fill="#6b7280">מרחק בטיפוס (ק"מ) ≈ שכר חודשי (אלפי ש"ח)</text>
+
+  {grid_str}
+
+  <!-- Base stepped mountain profile -->
+  <polygon points="{area_pts}" fill="rgba(43, 120, 228, 0.22)" />
+
+  <!-- Purple helpers coverage (0..6.5 km) -->
+  <rect x="{m_left:.2f}" y="{y_seg1:.2f}" width="{x_help_end - m_left:.2f}" height="{m_bottom - y_seg1:.2f}" fill="rgba(142, 68, 173, 0.22)" />
+  <line x1="{x_help_end:.2f}" y1="{y_seg1 - 12:.2f}" x2="{x_help_end:.2f}" y2="{m_bottom:.2f}" stroke="#8e44ad" stroke-width="2" stroke-dasharray="6,4" />
+
+  <!-- Eased segment 3 savings bands -->
+  <rect x="{x20:.2f}" y="{y30:.2f}" width="{x26 - x20:.2f}" height="{y25 - y30:.2f}" fill="rgba(34, 197, 94, 0.34)" stroke="#16a34a" stroke-width="1.4" />
+  <rect x="{x26:.2f}" y="{y30:.2f}" width="{x30 - x26:.2f}" height="{y25 - y30:.2f}" fill="rgba(245, 158, 11, 0.38)" stroke="#d97706" stroke-width="1.4" />
+  <line x1="{x20:.2f}" y1="{y30:.2f}" x2="{x30:.2f}" y2="{y30:.2f}" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4" />
+
+  <!-- Mountain outline & baseline -->
+  <polyline points="{top_pts}" fill="none" stroke="#2b78e4" stroke-width="2.6" stroke-linejoin="round" />
+  <line x1="{m_left}" y1="{m_bottom}" x2="{m_right}" y2="{m_bottom}" stroke="#1f2937" stroke-width="1.6" />
+
+  <!-- Reference vertical markers at 26 km & 32 km -->
+  <line x1="{x26:.2f}" y1="{y25:.2f}" x2="{x26:.2f}" y2="{m_bottom:.2f}" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,4" />
+  <line x1="{x32:.2f}" y1="{y40:.2f}" x2="{x32:.2f}" y2="{m_bottom:.2f}" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" />
+
+  <!-- Segment labels -->
+  <text x="{(x_help_end + mx(10)) / 2:.1f}" y="410" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#1e3a8a">מקטע 1</text>
+  <text x="{(x_help_end + mx(10)) / 2:.1f}" y="429" text-anchor="middle" direction="rtl" font-size="11.5" fill="#1e40af">10 דק'/ק"מ</text>
+
+  <text x="{(mx(10) + x20) / 2:.1f}" y="368" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 2</text>
+  <text x="{(mx(10) + x20) / 2:.1f}" y="389" text-anchor="middle" direction="rtl" font-size="13" fill="#1e40af">20 דק'/ק"מ</text>
+
+  <text x="{(x20 + x26) / 2:.1f}" y="348" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 3</text>
+  <text x="{(x20 + x26) / 2:.1f}" y="369" text-anchor="middle" direction="rtl" font-size="12" fill="#1e40af">הוזל מ-30 ל-25 דק'/ק"מ</text>
+
+  <text x="{(x32 + m_right) / 2:.1f}" y="290" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 4</text>
+  <text x="{(x32 + m_right) / 2:.1f}" y="311" text-anchor="middle" direction="rtl" font-size="13" fill="#1e40af">40 דק'/ק"מ</text>
+
+  <!-- Savings band labels -->
+  <text x="{(x20 + x26) / 2:.1f}" y="{(y30 + y25) / 2 + 5:.1f}" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#14532d">חיסכון 30 דק'</text>
+  <text x="{(x26 + x30) / 2:.1f}" y="{(y30 + y25) / 2 + 5:.1f}" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#78350f">+20 דק'</text>
+
+  {callout_helpers}
+  {callout_26}
+  {callout_32}
+</svg>
+'''
+
+
+def build_real_brackets_svg(constants: dict[str, Any]) -> str:
+    """Build the RTL scaled real income-tax brackets SVG from tax_constants.json."""
+    w, h = 960, 520
+    r_left, r_right, r_top, r_bottom = 76, 918, 78, 454
+    plot_w = r_right - r_left
+    plot_h = r_bottom - r_top
+    max_gross = 70000.0
+    max_pct = 58.0
+
+    def rx(gross: float) -> float:
+        return r_left + (gross / max_gross) * plot_w
+
+    def ry(pct: float) -> float:
+        return r_bottom - (pct / max_pct) * plot_h
+
+    year = constants["year"]
+    min_wage = float(constants["minimum_wage_monthly"])
+    median_wage = float(constants["median_wage_monthly"])
+    avg_wage = float(constants["avg_wage_income_tax"])
+    brackets = constants["income_tax_brackets"]
+    title = f"מדרגות מס הכנסה האמיתיות בישראל בקנה מידה – {year}"
+
+    grid: list[str] = []
+    for yv in range(0, 51, 10):
+        yp = ry(yv)
+        grid.append(
+            f'<line x1="{r_left}" y1="{yp:.1f}" x2="{r_right}" y2="{yp:.1f}" '
+            f'stroke="#cbd5e1" stroke-width="1.1" />'
+        )
+        grid.append(
+            f'<text x="{r_left - 10}" y="{yp + 5:.1f}" text-anchor="end" '
+            f'font-size="13.5" fill="#4b5563">{yv}%</text>'
+        )
+
+    for xv in range(0, 70001, 10000):
+        xp = rx(xv)
+        if xv > 0:
+            grid.append(
+                f'<line x1="{xp:.1f}" y1="{r_top}" x2="{xp:.1f}" y2="{r_bottom}" '
+                f'stroke="#e2e8f0" stroke-width="1.0" />'
+            )
+        grid.append(
+            f'<text x="{xp:.1f}" y="{r_bottom + 24}" text-anchor="middle" '
+            f'font-size="13.5" fill="#4b5563">{xv:,}</text>'
+        )
+
+    bars: list[str] = []
+    labels: list[str] = []
+    step_pts: list[tuple[float, float]] = []
+
+    for idx, b in enumerate(brackets):
+        b_min = float(b["min"])
+        b_max = float(b["max"]) if b["max"] is not None else max_gross
+        pct = float(b["rate"]) * 100.0
+        x1, x2 = rx(b_min), rx(b_max)
+        y1, y2 = ry(pct), ry(0.0)
+        step_pts.extend([(x1, y1), (x2, y1)])
+
+        if pct < 30.0:
+            fill = "rgba(43, 120, 228, 0.22)"
+            stroke = "#2b78e4"
+            text_col = "#1e3a8a"
+        elif pct < 45.0:
+            fill = "rgba(245, 158, 11, 0.28)"
+            stroke = "#d97706"
+            text_col = "#92400e"
+        else:
+            fill = "rgba(220, 38, 38, 0.24)"
+            stroke = "#dc2626"
+            text_col = "#991b1b"
+
+        bars.append(
+            f'<rect x="{x1:.2f}" y="{y1:.2f}" width="{x2 - x1:.2f}" height="{y2 - y1:.2f}" '
+            f'fill="{fill}" stroke="{stroke}" stroke-width="1.4" />'
+        )
+
+        cx = (x1 + x2) / 2.0
+        pct_lbl = f"{pct:.0f}%"
+        if idx == 0:
+            labels.append(
+                f'<text x="{rx(min_wage / 2.0):.1f}" y="{r_bottom - 26}" text-anchor="middle" '
+                f'font-size="13.5" font-weight="700" fill="#4c1d95">{pct_lbl}</text>'
+            )
+        elif idx == 1:
+            labels.append(
+                f'<text x="{cx:.1f}" y="{r_bottom - 38}" text-anchor="middle" '
+                f'font-size="12.5" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+        elif idx == 2:
+            b3_cx = (rx(avg_wage) + x2) / 2.0
+            labels.append(
+                f'<text x="{b3_cx:.1f}" y="{(y1 + y2) / 2 + 5:.1f}" text-anchor="middle" '
+                f'font-size="15" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+        elif idx == 3:
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 - 4:.1f}" text-anchor="middle" '
+                f'font-size="17" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 + 16:.1f}" text-anchor="middle" '
+                f'font-size="11.5" fill="{text_col}">{b_min / 1000:.0f}K – {b_max / 1000:.1f}K</text>'
+            )
+        elif idx == 4:
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 - 6:.1f}" text-anchor="middle" '
+                f'font-size="20" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 + 17:.1f}" text-anchor="middle" '
+                f'font-size="13" fill="{text_col}">{b_min / 1000:.1f}K – {b_max / 1000:.1f}K</text>'
+            )
+        elif idx == 5:
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 - 5:.1f}" text-anchor="middle" '
+                f'font-size="18" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 + 17:.1f}" text-anchor="middle" '
+                f'font-size="12" fill="{text_col}">{b_min / 1000:.1f}K – {b_max / 1000:.1f}K</text>'
+            )
+        else:
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 - 14:.1f}" text-anchor="middle" '
+                f'font-size="18" font-weight="700" fill="{text_col}">{pct_lbl}</text>'
+            )
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 + 8:.1f}" text-anchor="middle" direction="rtl" '
+                f'font-size="12" fill="{text_col}">כולל מס יסף</text>'
+            )
+            labels.append(
+                f'<text x="{cx:.1f}" y="{(y1 + y2) / 2 + 27:.1f}" text-anchor="middle" '
+                f'font-size="12" fill="{text_col}">{b_min / 1000:.1f}K+</text>'
+            )
+
+    # Purple minimum-wage coverage overlay inside bracket 1 + median/avg dashed lines
+    x_mw = rx(min_wage)
+    x_med = rx(median_wage)
+    x_avg = rx(avg_wage)
+    y_b1 = ry(float(brackets[0]["rate"]) * 100.0)
+    mw_overlay = (
+        f'<rect x="{r_left:.2f}" y="{y_b1:.2f}" width="{x_mw - r_left:.2f}" height="{r_bottom - y_b1:.2f}" '
+        f'fill="rgba(142, 68, 173, 0.24)" />\n'
+        f'  <line x1="{x_mw:.2f}" y1="{y_b1 - 10:.2f}" x2="{x_mw:.2f}" y2="{r_bottom:.2f}" '
+        f'stroke="#8e44ad" stroke-width="2" stroke-dasharray="5,4" />\n'
+        f'  <line x1="{x_med:.2f}" y1="194.00" x2="{x_med:.2f}" y2="{r_bottom:.2f}" '
+        f'stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4" />\n'
+        f'  <line x1="{x_avg:.2f}" y1="130.00" x2="{x_avg:.2f}" y2="{r_bottom:.2f}" '
+        f'stroke="#0369a1" stroke-width="2" stroke-dasharray="5,4" />'
+    )
+
+    b4 = brackets[3]
+    b5 = brackets[4]
+    b4_pct = float(b4["rate"]) * 100.0
+    b5_pct = float(b5["rate"]) * 100.0
+    mid_width_k = round((float(b5["max"]) - float(b4["min"])) / 1000.0)
+
+    callout_mw = render_callout(
+        134, 276, 66, 28, [(x_mw, y_b1)],
+        [f'מינימום (\u200e~{min_wage / 1000:.1f}K\u200e)', 'מכוסה בזיכויים'],
+        "#8e44ad",
+    )
+    callout_med = render_callout(
+        158, 172, 74, 22, [],
+        [f'שכר חציוני (\u200e~{median_wage / 1000:.1f}K\u200e)'],
+        "#0f766e",
+    )
+    callout_avg = render_callout(
+        212, 108, 76, 22, [],
+        [f'שכר ממוצע (\u200e~{avg_wage / 1000:.1f}K\u200e)'],
+        "#0369a1",
+    )
+    callout_mid = render_callout(
+        455, 142, 134, 34,
+        [(rx(float(b4["min"])), ry(b4_pct)), (rx((float(b5["min"]) + float(b5["max"])) / 2.0), ry(b5_pct))],
+        [f'מדרגות מעמד הביניים (\u200e{b4_pct:.0f}% – {b5_pct:.0f}%\u200e)', f'קפיצה חדה ורוחב של כ-{mid_width_k}K ש"ח'],
+        "#d97706",
+    )
+
+    b6_pct = float(brackets[5]["rate"]) * 100.0
+    b7_pct = float(brackets[6]["rate"]) * 100.0
+    top_label = (
+        f'<text x="778" y="108" text-anchor="middle" direction="rtl" font-size="14" '
+        f'font-weight="700" fill="#991b1b">מצוק המס העליון (\u200e{b6_pct:.0f}% – {b7_pct:.0f}%\u200e)</text>'
+    )
+
+    top_line_pts = " ".join(f"{px:.2f},{py:.2f}" for px, py in step_pts)
+    grid_str = "\n  ".join(grid)
+    bars_str = "\n  ".join(bars)
+    labels_str = "\n  ".join(labels)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="{html.escape(title)}">
+  <style>
+    text {{ font-family: 'Open Sans', Arial, Helvetica, sans-serif; }}
+  </style>
+  <rect x="0" y="0" width="{w}" height="{h}" rx="8" fill="#ffffff" />
+  <text x="{w / 2:.1f}" y="38" text-anchor="middle" direction="rtl" font-size="21" font-weight="700" fill="#4b5563">{html.escape(title)}</text>
+  <text x="110" y="{r_top - 14}" text-anchor="middle" direction="rtl" font-size="12.5" fill="#6b7280">שיעור מס שולי (%)</text>
+  <text x="{(r_left + r_right) / 2:.1f}" y="{r_bottom + 48}" text-anchor="middle" direction="rtl" font-size="13" fill="#6b7280">שכר חודשי ברוטו (ש"ח)</text>
+
+  {grid_str}
+  {bars_str}
+  {mw_overlay}
+  <polyline points="{top_line_pts}" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round" />
+  <line x1="{r_left}" y1="{r_bottom}" x2="{r_right}" y2="{r_bottom}" stroke="#1f2937" stroke-width="1.6" />
+  {labels_str}
+
+  {callout_mw}
+  {callout_med}
+  {callout_avg}
+  {callout_mid}
+  {top_label}
+</svg>
+'''
 
 
 def main() -> None:

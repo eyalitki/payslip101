@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="100%" role="img" aria-label="המחשת מדרגות מס: &quot;נטל הטיפוס&quot; לפי מקטעים בהר">
+  <style>
+    text { font-family: 'Open Sans', Arial, Helvetica, sans-serif; }
+  </style>
+  <rect x="0" y="0" width="960" height="520" rx="8" fill="#ffffff" />
+  <text x="480.0" y="38" text-anchor="middle" direction="rtl" font-size="21" font-weight="700" fill="#4b5563">המחשת מדרגות מס: &quot;נטל הטיפוס&quot; לפי מקטעים בהר</text>
+  <text x="115" y="60" text-anchor="middle" direction="rtl" font-size="12.5" fill="#6b7280">מאמץ לק"מ (דק') ≈ מס שולי</text>
+  <text x="495.0" y="504" text-anchor="middle" direction="rtl" font-size="13" fill="#6b7280">מרחק בטיפוס (ק"מ) ≈ שכר חודשי (אלפי ש"ח)</text>
+
+  <line x1="80" y1="456.0" x2="910" y2="456.0" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="70" y="461.0" text-anchor="end" font-size="14" fill="#4b5563">0</text>
+  <line x1="80" y1="376.4" x2="910" y2="376.4" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="70" y="381.4" text-anchor="end" font-size="14" fill="#4b5563">10</text>
+  <line x1="80" y1="296.8" x2="910" y2="296.8" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="70" y="301.8" text-anchor="end" font-size="14" fill="#4b5563">20</text>
+  <line x1="80" y1="217.2" x2="910" y2="217.2" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="70" y="222.2" text-anchor="end" font-size="14" fill="#4b5563">30</text>
+  <line x1="80" y1="137.7" x2="910" y2="137.7" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="70" y="142.7" text-anchor="end" font-size="14" fill="#4b5563">40</text>
+  <text x="80.0" y="480" text-anchor="middle" font-size="13.5" font-weight="400" fill="#4b5563">0</text>
+  <line x1="287.5" y1="74" x2="287.5" y2="456" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="287.5" y="480" text-anchor="middle" font-size="13.5" font-weight="400" fill="#4b5563">10</text>
+  <line x1="495.0" y1="74" x2="495.0" y2="456" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="495.0" y="480" text-anchor="middle" font-size="13.5" font-weight="400" fill="#4b5563">20</text>
+  <text x="619.5" y="480" text-anchor="middle" font-size="13.5" font-weight="700" fill="#16a34a">26</text>
+  <line x1="702.5" y1="74" x2="702.5" y2="456" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="702.5" y="480" text-anchor="middle" font-size="13.5" font-weight="400" fill="#4b5563">30</text>
+  <text x="744.0" y="480" text-anchor="middle" font-size="13.5" font-weight="700" fill="#d97706">32</text>
+  <line x1="910.0" y1="74" x2="910.0" y2="456" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="910.0" y="480" text-anchor="middle" font-size="13.5" font-weight="400" fill="#4b5563">40</text>
+
+  <!-- Base stepped mountain profile -->
+  <polygon points="80.00,456.00 80.00,376.42 287.50,376.42 287.50,296.83 495.00,296.83 495.00,257.04 702.50,257.04 702.50,137.67 910.00,137.67 910.00,456.00" fill="rgba(43, 120, 228, 0.22)" />
+
+  <!-- Purple helpers coverage (0..6.5 km) -->
+  <rect x="80.00" y="376.42" width="132.80" height="79.58" fill="rgba(142, 68, 173, 0.22)" />
+  <line x1="212.80" y1="364.42" x2="212.80" y2="456.00" stroke="#8e44ad" stroke-width="2" stroke-dasharray="6,4" />
+
+  <!-- Eased segment 3 savings bands -->
+  <rect x="495.00" y="217.25" width="124.50" height="39.79" fill="rgba(34, 197, 94, 0.34)" stroke="#16a34a" stroke-width="1.4" />
+  <rect x="619.50" y="217.25" width="83.00" height="39.79" fill="rgba(245, 158, 11, 0.38)" stroke="#d97706" stroke-width="1.4" />
+  <line x1="495.00" y1="217.25" x2="702.50" y2="217.25" stroke="#64748b" stroke-width="2" stroke-dasharray="6,4" />
+
+  <!-- Mountain outline & baseline -->
+  <polyline points="80.00,376.42 287.50,376.42 287.50,296.83 495.00,296.83 495.00,257.04 702.50,257.04 702.50,137.67 910.00,137.67" fill="none" stroke="#2b78e4" stroke-width="2.6" stroke-linejoin="round" />
+  <line x1="80" y1="456" x2="910" y2="456" stroke="#1f2937" stroke-width="1.6" />
+
+  <!-- Reference vertical markers at 26 km & 32 km -->
+  <line x1="619.50" y1="257.04" x2="619.50" y2="456.00" stroke="#16a34a" stroke-width="2" stroke-dasharray="5,4" />
+  <line x1="744.00" y1="137.67" x2="744.00" y2="456.00" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" />
+
+  <!-- Segment labels -->
+  <text x="250.2" y="410" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#1e3a8a">מקטע 1</text>
+  <text x="250.2" y="429" text-anchor="middle" direction="rtl" font-size="11.5" fill="#1e40af">10 דק'/ק"מ</text>
+
+  <text x="391.2" y="368" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 2</text>
+  <text x="391.2" y="389" text-anchor="middle" direction="rtl" font-size="13" fill="#1e40af">20 דק'/ק"מ</text>
+
+  <text x="557.2" y="348" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 3</text>
+  <text x="557.2" y="369" text-anchor="middle" direction="rtl" font-size="12" fill="#1e40af">הוזל מ-30 ל-25 דק'/ק"מ</text>
+
+  <text x="827.0" y="290" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#1e3a8a">מקטע 4</text>
+  <text x="827.0" y="311" text-anchor="middle" direction="rtl" font-size="13" fill="#1e40af">40 דק'/ק"מ</text>
+
+  <!-- Savings band labels -->
+  <text x="557.2" y="242.1" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#14532d">חיסכון 30 דק'</text>
+  <text x="661.0" y="242.1" text-anchor="middle" direction="rtl" font-size="13" font-weight="700" fill="#78350f">+20 דק'</text>
+
+  <polygon points="174.8,292.7 212.8,376.4 195.1,284.5" fill="#ffffff" stroke="#8e44ad" stroke-width="2" stroke-linejoin="round" />
+  <ellipse cx="172.0" cy="276.0" rx="86.0" ry="34.0" fill="#ffffff" stroke="#8e44ad" stroke-width="2.4" />
+  <polygon points="174.8,292.7 212.8,376.4 195.1,284.5" fill="#ffffff" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="172.0" y="271.0">עוזרים לפי מנוי (נק&#x27; זיכוי)</tspan><tspan x="172.0" y="291.0">עוצרים כאן (‎~6.4‎ ק&quot;מ)</tspan></text>
+  <polygon points="499.0,162.2 557.2,217.2 513.5,145.7" fill="#ffffff" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="501.1,162.0 619.5,257.0 514.6,144.6" fill="#ffffff" stroke="#16a34a" stroke-width="2" stroke-linejoin="round" />
+  <ellipse cx="475.0" cy="145.0" rx="104.0" ry="34.0" fill="#ffffff" stroke="#16a34a" stroke-width="2.4" />
+  <polygon points="499.0,162.2 557.2,217.2 513.5,145.7" fill="#ffffff" />
+  <polygon points="501.1,162.0 619.5,257.0 514.6,144.6" fill="#ffffff" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="475.0" y="140.0">מטפס 26 ק&quot;מ (26K)</tspan><tspan x="475.0" y="160.0">חוסך 30 דקות (6×5)</tspan></text>
+  <polygon points="747.9,103.4 744.0,137.7 760.0,121.8" fill="#ffffff" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+  <ellipse cx="792.0" cy="106.0" rx="114.0" ry="30.0" fill="#ffffff" stroke="#d97706" stroke-width="2.4" />
+  <polygon points="747.9,103.4 744.0,137.7 760.0,121.8" fill="#ffffff" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="792.0" y="101.0">מטפס 32 ק&quot;מ (32K)</tspan><tspan x="792.0" y="121.0">חוסך 50 דקות (כל המקטע!)</tspan></text>
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="100%" role="img" aria-label="מדרגות מס הכנסה האמיתיות בישראל בקנה מידה – 2026">
+  <style>
+    text { font-family: 'Open Sans', Arial, Helvetica, sans-serif; }
+  </style>
+  <rect x="0" y="0" width="960" height="520" rx="8" fill="#ffffff" />
+  <text x="480.0" y="38" text-anchor="middle" direction="rtl" font-size="21" font-weight="700" fill="#4b5563">מדרגות מס הכנסה האמיתיות בישראל בקנה מידה – 2026</text>
+  <text x="110" y="64" text-anchor="middle" direction="rtl" font-size="12.5" fill="#6b7280">שיעור מס שולי (%)</text>
+  <text x="497.0" y="502" text-anchor="middle" direction="rtl" font-size="13" fill="#6b7280">שכר חודשי ברוטו (ש"ח)</text>
+
+  <line x1="76" y1="454.0" x2="918" y2="454.0" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="459.0" text-anchor="end" font-size="13.5" fill="#4b5563">0%</text>
+  <line x1="76" y1="389.2" x2="918" y2="389.2" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="394.2" text-anchor="end" font-size="13.5" fill="#4b5563">10%</text>
+  <line x1="76" y1="324.3" x2="918" y2="324.3" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="329.3" text-anchor="end" font-size="13.5" fill="#4b5563">20%</text>
+  <line x1="76" y1="259.5" x2="918" y2="259.5" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="264.5" text-anchor="end" font-size="13.5" fill="#4b5563">30%</text>
+  <line x1="76" y1="194.7" x2="918" y2="194.7" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="199.7" text-anchor="end" font-size="13.5" fill="#4b5563">40%</text>
+  <line x1="76" y1="129.9" x2="918" y2="129.9" stroke="#cbd5e1" stroke-width="1.1" />
+  <text x="66" y="134.9" text-anchor="end" font-size="13.5" fill="#4b5563">50%</text>
+  <text x="76.0" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">0</text>
+  <line x1="196.3" y1="78" x2="196.3" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="196.3" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">10,000</text>
+  <line x1="316.6" y1="78" x2="316.6" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="316.6" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">20,000</text>
+  <line x1="436.9" y1="78" x2="436.9" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="436.9" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">30,000</text>
+  <line x1="557.1" y1="78" x2="557.1" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="557.1" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">40,000</text>
+  <line x1="677.4" y1="78" x2="677.4" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="677.4" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">50,000</text>
+  <line x1="797.7" y1="78" x2="797.7" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="797.7" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">60,000</text>
+  <line x1="918.0" y1="78" x2="918.0" y2="454" stroke="#e2e8f0" stroke-width="1.0" />
+  <text x="918.0" y="478" text-anchor="middle" font-size="13.5" fill="#4b5563">70,000</text>
+  <rect x="76.00" y="389.17" width="84.32" height="64.83" fill="rgba(43, 120, 228, 0.22)" stroke="#2b78e4" stroke-width="1.4" />
+  <rect x="160.32" y="363.24" width="36.69" height="90.76" fill="rgba(43, 120, 228, 0.22)" stroke="#2b78e4" stroke-width="1.4" />
+  <rect x="197.01" y="324.34" width="107.54" height="129.66" fill="rgba(43, 120, 228, 0.22)" stroke="#2b78e4" stroke-width="1.4" />
+  <rect x="304.54" y="253.03" width="73.37" height="200.97" fill="rgba(245, 158, 11, 0.28)" stroke="#d97706" stroke-width="1.4" />
+  <rect x="377.92" y="227.10" width="259.70" height="226.90" fill="rgba(245, 158, 11, 0.28)" stroke="#d97706" stroke-width="1.4" />
+  <rect x="637.61" y="149.31" width="161.66" height="304.69" fill="rgba(220, 38, 38, 0.24)" stroke="#dc2626" stroke-width="1.4" />
+  <rect x="799.28" y="129.86" width="118.72" height="324.14" fill="rgba(220, 38, 38, 0.24)" stroke="#dc2626" stroke-width="1.4" />
+  <rect x="76.00" y="389.17" width="77.51" height="64.83" fill="rgba(142, 68, 173, 0.24)" />
+  <line x1="153.51" y1="379.17" x2="153.51" y2="454.00" stroke="#8e44ad" stroke-width="2" stroke-dasharray="5,4" />
+  <line x1="203.33" y1="194.00" x2="203.33" y2="454.00" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4" />
+  <line x1="241.62" y1="130.00" x2="241.62" y2="454.00" stroke="#0369a1" stroke-width="2" stroke-dasharray="5,4" />
+  <polyline points="76.00,389.17 160.32,389.17 160.32,363.24 197.01,363.24 197.01,324.34 304.54,324.34 304.54,253.03 377.92,253.03 377.92,227.10 637.61,227.10 637.61,149.31 799.28,149.31 799.28,129.86 918.00,129.86" fill="none" stroke="#1e293b" stroke-width="1.8" stroke-linejoin="round" />
+  <line x1="76" y1="454" x2="918" y2="454" stroke="#1f2937" stroke-width="1.6" />
+  <text x="114.8" y="428" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4c1d95">10%</text>
+  <text x="178.7" y="416" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">14%</text>
+  <text x="273.1" y="394.2" text-anchor="middle" font-size="15" font-weight="700" fill="#1e3a8a">20%</text>
+  <text x="341.2" y="349.5" text-anchor="middle" font-size="17" font-weight="700" fill="#92400e">31%</text>
+  <text x="341.2" y="369.5" text-anchor="middle" font-size="11.5" fill="#92400e">19K – 25.1K</text>
+  <text x="507.8" y="334.6" text-anchor="middle" font-size="20" font-weight="700" fill="#92400e">35%</text>
+  <text x="507.8" y="357.6" text-anchor="middle" font-size="13" fill="#92400e">25.1K – 46.7K</text>
+  <text x="718.4" y="296.7" text-anchor="middle" font-size="18" font-weight="700" fill="#991b1b">47%</text>
+  <text x="718.4" y="318.7" text-anchor="middle" font-size="12" fill="#991b1b">46.7K – 60.1K</text>
+  <text x="858.6" y="277.9" text-anchor="middle" font-size="18" font-weight="700" fill="#991b1b">50%</text>
+  <text x="858.6" y="299.9" text-anchor="middle" direction="rtl" font-size="12" fill="#991b1b">כולל מס יסף</text>
+  <text x="858.6" y="318.9" text-anchor="middle" font-size="12" fill="#991b1b">60.1K+</text>
+
+  <polygon points="127.6,288.9 153.5,389.2 149.3,285.2" fill="#ffffff" stroke="#8e44ad" stroke-width="2" stroke-linejoin="round" />
+  <ellipse cx="134.0" cy="276.0" rx="66.0" ry="28.0" fill="#ffffff" stroke="#8e44ad" stroke-width="2.4" />
+  <polygon points="127.6,288.9 153.5,389.2 149.3,285.2" fill="#ffffff" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="134.0" y="271.0">מינימום (‎~6.4K‎)</tspan><tspan x="134.0" y="291.0">מכוסה בזיכויים</tspan></text>
+  <ellipse cx="158.0" cy="172.0" rx="74.0" ry="22.0" fill="#ffffff" stroke="#0f766e" stroke-width="2.4" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="158.0" y="177.0">שכר חציוני (‎~10.6K‎)</tspan></text>
+  <ellipse cx="212.0" cy="108.0" rx="76.0" ry="22.0" fill="#ffffff" stroke="#0369a1" stroke-width="2.4" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="212.0" y="113.0">שכר ממוצע (‎~13.8K‎)</tspan></text>
+  <polygon points="405.3,141.2 304.5,253.0 418.4,158.9" fill="#ffffff" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+  <polygon points="473.9,159.4 507.8,227.1 492.6,147.8" fill="#ffffff" stroke="#d97706" stroke-width="2" stroke-linejoin="round" />
+  <ellipse cx="455.0" cy="142.0" rx="134.0" ry="34.0" fill="#ffffff" stroke="#d97706" stroke-width="2.4" />
+  <polygon points="405.3,141.2 304.5,253.0 418.4,158.9" fill="#ffffff" />
+  <polygon points="473.9,159.4 507.8,227.1 492.6,147.8" fill="#ffffff" />
+  <text text-anchor="middle" direction="rtl" font-size="14.5" font-weight="600" fill="#374151"><tspan x="455.0" y="137.0">מדרגות מעמד הביניים (‎31% – 35%‎)</tspan><tspan x="455.0" y="157.0">קפיצה חדה ורוחב של כ-28K ש&quot;ח</tspan></text>
+  <text x="778" y="108" text-anchor="middle" direction="rtl" font-size="14" font-weight="700" fill="#991b1b">מצוק המס העליון (‎47% – 50%‎)</text>
+</svg>

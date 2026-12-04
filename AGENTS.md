@@ -15,7 +15,7 @@
   - Body: blank line, ~72-column imperative bullets summarizing changes and verified checks.
   - Trailer: blank line + `Signed-off-by: Name <email>` (`git var GIT_AUTHOR_IDENT`).
 - **Repo Cleanliness:** Keep `.gitignore` excluding Jekyll build artifacts (`_site/`, `.jekyll-cache/`, `.sass-cache/`, `.jekyll-metadata`, `.bundle/`, `vendor/`), Python caches (`__pycache__/`, `.venv/`), and disposable outputs. Remove stale or unused assets/posts rather than letting them accumulate.
-- **Docs Split:** `AGENTS.md` stays strictly current-state (`< 15 KB`; never duplicate raw tax tables or constants already in `docs/assets/data/tax_constants.json`). `README.md` is strictly for human GitHub repository viewers with clean LTR/RTL alignment and live `https://www.payslip101.info/...` links.
+- **Docs Split:** `AGENTS.md` stays strictly current-state (`< 15 KB`; never duplicate raw tax tables or constants already in `docs/assets/data/tax_constants.json`), and must be updated whenever material content, tracked constants, generated assets, or phrasing/formatting rules are added. `README.md` is strictly for human GitHub repository viewers with clean LTR/RTL alignment and live `https://www.payslip101.info/...` links.
 
 ---
 
@@ -45,6 +45,8 @@
 - **Salary Calculator Naming:** Keep the Hebrew name concise as `מחשבון שכר ברוטו לנטו` (without appending `והעלאה בשכר`); keep raise simulation functionality, prose explanations, and English naming (`Gross-to-Net Salary & Raise Calculator`) as-is.
 - **Link Anchor Text:** Avoid trailing `/` in visible link anchor text (e.g., `[https://www.payslip101.info](https://www.payslip101.info/)` or `[payslip101.info/calculators](https://www.payslip101.info/calculators/)`).
 - **Tables & Charts:** Use responsive RTL HTML tables (`<div class="rtl-table-wrap"><table class="rtl-table">`) and script-generated vector SVGs instead of static PNG screenshots of tax tables or graphs.
+- **Inline Math Formatting:** Write simple math expressions in Hebrew prose as plain text (e.g., `(6 × 5)`), never wrapped in Markdown backticks (`<code>`), whose light box clashes with the `gainsboro` page background.
+- **Spaced LTR Ranges:** Format numeric and percentage ranges left-to-right with spaces around the en-dash (e.g., `19K – 25.1K`, `31% – 35%`, `0 – 10`; use LRM `\u200e` inside RTL SVG text when needed).
 
 ---
 
@@ -68,7 +70,7 @@
 ## 5. Automation Scripts & Local Verification
 
 - **`python scripts/tax_engine.py --verify`** — Runs self-tests on the Python tax engine (mirrors Google Sheet rounding and formulas).
-- **`python scripts/generate_graphs.py`** — Regenerates all 5 progressive RTL gross-to-net SVGs in `docs/assets/images/` (`gross-to-net.svg`, `bituach-leumi-swamp-question.svg`, `bituach-leumi-swamp.svg`, `severance-cap.svg`, `tax-brackets-full.svg`). Keep Python 3.9+ compatible and verify callout arrow geometry visually (e.g., question arrow pointing cleanly from above the Bituach Leumi "hole").
+- **`python scripts/generate_graphs.py`** — Regenerates all 7 RTL SVGs in `docs/assets/images/` with LF line endings (`gross-to-net.svg`, `bituach-leumi-swamp-question.svg`, `bituach-leumi-swamp.svg`, `severance-cap.svg`, `tax-brackets-full.svg`, `tax-brackets-mountain.svg`, `tax-brackets-real.svg`). Keep Python 3.9+ compatible and verify callout arrow geometry and label spacing visually (e.g., question arrow pointing cleanly from above the Bituach Leumi "hole", and no overlap with median/average reference lines).
 - **`python scripts/update_examples.py`** — Recalculates all `<!-- calc:... -->` inline markers, `<!-- calc-block:... -->` HTML tables in `docs/_posts/`, and `FALLBACK_CONSTANTS` in `docs/assets/js/tax_calc.js`.
 - **`python scripts/update_examples.py --check`** — Fails if any post marker, HTML table, or JS `FALLBACK_CONSTANTS` block drifts from `tax_constants.json`.
 - **`node --test scripts/test_calculators.js`** — Runs unit tests and mocked-DOM checks verifying live JS calculators, validation states, and static HTML default parity.
@@ -81,8 +83,8 @@
 When transitioning the site to a new tax year (e.g., `2026` -> `2027`), execute in order:
 
 1. **Gather & Verify Official Constants:** Pull the new year's constants from the user's new Google Sheet (compare cell-by-cell with the prior year's sheet) and verify against official Israel Tax Authority, Bituach Leumi, and minimum-wage notices. Ask the user for any missing figure.
-2. **Update `docs/assets/data/tax_constants.json`:** Update `"year"` (`2026` -> `2027`), brackets, caps, credit point monthly value, minimum/average wages, surtax thresholds, and prepend `{ "year": 2027, "monthly": ... }` to `credit_point_history`.
-3. **Verify Engine & Regenerate Charts:** Run `python scripts/tax_engine.py --verify` and `python scripts/generate_graphs.py`. Inspect the 5 updated SVGs for label collisions or clipped callouts.
+2. **Update `docs/assets/data/tax_constants.json`:** Update `"year"` (`2026` -> `2027`), brackets, caps, credit point monthly value, minimum/average/median (`median_wage_monthly` from Bituach Leumi's wage report) wages, surtax thresholds, and prepend `{ "year": 2027, "monthly": ... }` to `credit_point_history`.
+3. **Verify Engine & Regenerate Charts:** Run `python scripts/tax_engine.py --verify` and `python scripts/generate_graphs.py`. Inspect the updated SVGs (all 7 charts, including `tax-brackets-real.svg` with updated brackets and minimum/median/average wage markers) for label collisions or clipped callouts.
 4. **Recalculate Post Examples, Tables & JS Fallback:** Run `python scripts/update_examples.py` and confirm with `python scripts/update_examples.py --check`.
 5. **Update Spreadsheet Copy Link & Drive Year Range:**
    - Replace the direct Google Sheets `/copy` template URL with the new tax year's spreadsheet URL across all 6 locations:
@@ -96,7 +98,7 @@ When transitioning the site to a new tax year (e.g., `2026` -> `2027`), execute 
 6. **Audit & Update Non-Marker Year References (`2026` -> `2027`):**
    - Footer copyright in `docs/_layouts/default.html` (`©2026` -> `©2027`).
    - Calculator intro copy and any static pre-rendered default outputs in `docs/calculators/{index,salary,espp,rsu}.markdown` (especially `salary.markdown` if default net/tax/credit-point values changed).
-   - Non-marker prose and screenshots in `docs/_posts/` (e.g., `2023-02-12-פיצויי-הפיטורים-והמיסוי-הכפול.markdown`, `2023-03-14-מענקי-מניות-לעובדים-סעיף-102.markdown`, `2023-01-16-נקודות-זיכוי-ממס-הכנסה.markdown` including updating `tax_points_2026.png` if a new screenshot is provided).
+   - Non-marker prose and screenshots in `docs/_posts/` (e.g., `2023-01-22-מדרגות-מס-הכנסה.markdown` median/average wage figures and Bituach Leumi wage report link when a newer report is published, `2023-02-12-פיצויי-הפיטורים-והמיסוי-הכפול.markdown`, `2023-03-14-מענקי-מניות-לעובדים-סעיף-102.markdown`, `2023-01-16-נקודות-זיכוי-ממס-הכנסה.markdown` including updating `tax_points_2026.png` if a new screenshot is provided).
    - **Do NOT alter** genuinely historical year references (e.g., `2025-01-17-גזרות-תקציב-2025.markdown` or historical context in `2023-01-29-מס-הכנסה-ממאדים-וביטוח-לאומי-מנוגה.markdown` unless verifying whether temporary measures expired/extended).
 7. **Bump `last_modified_at`:** Update `last_modified_at` in YAML front matter on every modified post, calculator, and index page (preserving `date:`).
 8. **Run Full Verification Suite:**
