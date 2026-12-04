@@ -104,7 +104,7 @@ def build_bituach_leumi_table(c: dict[str, Any]) -> str:
     tot0 = bl0 + h0
     bl1, h1 = b1["bl_rate"] * 100, b1["health_rate"] * 100
     tot1 = bl1 + h1
-    max_ded = b2["bl_prior"] + b2["health_prior"]
+    max_ded = int(excel_round(b2["bl_prior"], 0) + excel_round(b2["health_prior"], 0))
 
     return (
         '<div class="rtl-table-wrap">\n'
@@ -134,7 +134,7 @@ def build_bituach_leumi_table(c: dict[str, Any]) -> str:
         f"        <td>{t3_min:,} ומעלה (מעל התקרה)</td>\n"
         "        <td>0%</td>\n"
         "        <td>0%</td>\n"
-        f'        <td><strong>0%</strong> (תקרת ניכוי חודשית: {max_ded:,.2f} ש"ח)</td>\n'
+        f'        <td><strong>0%</strong> (תקרת ניכוי חודשית: {max_ded:,} ש"ח)</td>\n'
         "      </tr>\n"
         "    </tbody>\n"
         "  </table>\n"
@@ -198,9 +198,10 @@ def compute_replacements(c: dict[str, Any]) -> tuple[dict[str, str], dict[str, s
     pay_veteran_10k = calculate_payslip(10000.0, c, credit_points=2.25 + 0.5 + 2, full_kh=True)
 
     bl_b0, bl_b1, bl_b2 = c["bituach_leumi_brackets"]
-    bl_max_ded = bl_b2["bl_prior"] + bl_b2["health_prior"]
+    bl_max_ded = int(excel_round(bl_b2["bl_prior"], 0) + excel_round(bl_b2["health_prior"], 0))
     swamp_mid = (kinks["it_bracket_5"] + kinks["bl_ceiling"]) / 2.0
     swamp_agorot = marginal_net_agorot(swamp_mid, c, credit_points=2.25, full_kh=True)
+    swamp_width = kinks["bl_ceiling"] - kinks["it_bracket_5"]
 
     pens_er_max_dep = c["pension_employer_tax_cap_salary"] * c["pension_employer_max_rate_for_cap"]
     pens_ex_sal = int(excel_round(c["pension_employer_tax_cap_salary"] + 577, -2))
@@ -245,8 +246,9 @@ def compute_replacements(c: dict[str, Any]) -> tuple[dict[str, str], dict[str, s
         "bl_avg_wage": fmt_int(c["avg_wage_bituach_leumi"]),
         "bl_tier1_total_pct": f"{(bl_b0['bl_rate'] + bl_b0['health_rate']) * 100:.2f}%",
         "bl_tier2_total_pct": f"{(bl_b1['bl_rate'] + bl_b1['health_rate']) * 100:.2f}%",
-        "bl_max_monthly_deduction": fmt_dec(bl_max_ded, 2),
+        "bl_max_monthly_deduction": fmt_int(bl_max_ded),
         "swamp_marginal_agorot": f"{swamp_agorot:.2f}",
+        "swamp_width_gross": fmt_int(excel_round(swamp_width, -2)),
         "pension_salary_cap": fmt_int(c["pension_salary_cap"]),
         "pension_employer_cap": fmt_int(c["pension_employer_tax_cap_salary"]),
         "pension_employer_max_deposit": fmt_int(pens_er_max_dep),

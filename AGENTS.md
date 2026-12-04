@@ -42,7 +42,7 @@
   - Use `מכל שקל העלאה` (not `מכל 1 ש"ח העלאה`).
   - Do not attach the definite article `ה` before `מלא` after an English acronym: write `מדריך ESPP מלא` / `מדריך RSU מלא` on overview pages, and `מדריך ESPP מפורט` / `מדריך RSU מפורט` on the calculator pages themselves.
   - Keep calculator labels, assumptions, and tooltips concise and plain-Hebrew so controls stay visually aligned (e.g., single-line descriptions without filler words; keep RTL field pairs ordered logically from right to left).
-- **Salary Calculator Naming:** Keep the Hebrew name concise as `מחשבון שכר ברוטו לנטו` (without appending `והעלאה בשכר`); keep raise simulation functionality, prose explanations, and English naming (`Gross-to-Net Salary & Raise Calculator`) as-is.
+- **Salary Calculator Naming:** Keep the Hebrew name concise as `מחשבון שכר ברוטו לנטו` (without appending `והעלאה בשכר`); in definite interactive link text, write `מחשבון השכר האינטראקטיבי (ברוטו לנטו)` (never `מחשבון השכר ברוטו לנטו האינטראקטיבי`). Keep raise simulation functionality, prose explanations, and English naming (`Gross-to-Net Salary & Raise Calculator`) as-is.
 - **Link Anchor Text:** Avoid trailing `/` in visible link anchor text (e.g., `[https://www.payslip101.info](https://www.payslip101.info/)` or `[payslip101.info/calculators](https://www.payslip101.info/calculators/)`).
 - **Tables & Charts:** Use responsive RTL HTML tables (`<div class="rtl-table-wrap"><table class="rtl-table">`) and script-generated vector SVGs instead of static PNG screenshots of tax tables or graphs.
 - **Inline Math Formatting:** Write simple math expressions in Hebrew prose as plain text (e.g., `(6 × 5)`), never wrapped in Markdown backticks (`<code>`), whose light box clashes with the `gainsboro` page background.
