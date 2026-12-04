@@ -21,12 +21,16 @@ from tax_engine import (
 )
 
 DEFAULT_POSTS_DIR = Path(__file__).resolve().parent.parent / "docs" / "_posts"
+DEFAULT_JS_CALC_PATH = (
+    Path(__file__).resolve().parent.parent / "docs" / "assets" / "js" / "tax_calc.js"
+)
 
 INLINE_RE = re.compile(r"(<!--\s*calc:([a-zA-Z0-9_]+)\s*-->)(.*?)(<!--\s*/calc\s*-->)", re.S)
 BLOCK_RE = re.compile(
     r"(<!--\s*calc-block:([a-zA-Z0-9_]+)\s*-->\n)(.*?)(\n<!--\s*/calc-block\s*-->)",
     re.S,
 )
+FALLBACK_CONSTANTS_RE = re.compile(r"  var FALLBACK_CONSTANTS = \{.*?\n  \};", re.S)
 
 
 def fmt_int(n: float) -> str:
@@ -315,14 +319,96 @@ def process_posts(
     return total_markers, changed_files
 
 
+_JS_SCALAR_KEYS = (
+    "year",
+    "credit_point_monthly",
+    "pension_credit_income_cap",
+    "pension_credit_employee_cap",
+    "pension_credit_rate",
+    "pension_salary_cap",
+    "pension_employer_tax_cap_salary",
+    "pension_employer_max_rate_for_cap",
+    "keren_hishtalmut_cap",
+    "severance_monthly_cap",
+    "employee_pension_rate",
+    "employer_pension_rate",
+    "employer_severance_rate",
+    "employee_kh_rate",
+    "employer_kh_rate",
+    "surtax_monthly_threshold",
+    "surtax_rate",
+    "surtax_capital_extra_rate",
+    "capital_gains_rate",
+)
+
+
+def _js_val(val: Any, min_decimals: int = 0) -> str:
+    if val is None:
+        return "null"
+    if isinstance(val, int) and min_decimals == 0:
+        return str(val)
+    if min_decimals > 0:
+        s = f"{float(val):.6f}".rstrip("0")
+        int_part, _, dec_part = s.partition(".")
+        if len(dec_part) < min_decimals:
+            dec_part = dec_part.ljust(min_decimals, "0")
+        return f"{int_part}.{dec_part}"
+    return str(val)
+
+
+def build_js_fallback_constants(c: dict[str, Any]) -> str:
+    lines = ["  var FALLBACK_CONSTANTS = {"]
+    for key in _JS_SCALAR_KEYS:
+        lines.append(f"    {key}: {_js_val(c[key])},")
+
+    lines.append("    income_tax_brackets: [")
+    it_items = []
+    for b in c["income_tax_brackets"]:
+        it_items.append(
+            f"      {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
+            f"rate: {_js_val(b['rate'], 2)}, prior_tax: {_js_val(b['prior_tax'])} }}"
+        )
+    lines.append(",\n".join(it_items))
+    lines.append("    ],")
+
+    lines.append("    bituach_leumi_brackets: [")
+    bl_items = []
+    for b in c["bituach_leumi_brackets"]:
+        bl_items.append(
+            f"      {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
+            f"bl_rate: {_js_val(b['bl_rate'], 1)}, bl_prior: {_js_val(b['bl_prior'], 1 if b['bl_prior'] == 0 else 0)}, "
+            f"health_rate: {_js_val(b['health_rate'], 1)}, health_prior: {_js_val(b['health_prior'], 1 if b['health_prior'] == 0 else 0)} }}"
+        )
+    lines.append(",\n".join(bl_items))
+    lines.append("    ]")
+    lines.append("  };")
+    return "\n".join(lines)
+
+
+def sync_js_fallback_constants(c: dict[str, Any], js_path: Path, check_only: bool) -> bool:
+    if not js_path.exists():
+        return False
+    orig = js_path.read_text(encoding="utf-8")
+    if not FALLBACK_CONSTANTS_RE.search(orig):
+        raise RuntimeError(f"Could not find FALLBACK_CONSTANTS block in {js_path}")
+    block = build_js_fallback_constants(c)
+    updated = FALLBACK_CONSTANTS_RE.sub(lambda _m: block, orig, count=1)
+    if updated != orig:
+        if not check_only:
+            js_path.write_text(updated, encoding="utf-8")
+        return True
+    return False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Update numeric examples and tables in posts")
     parser.add_argument("--constants", type=Path, default=DEFAULT_CONSTANTS_PATH)
     parser.add_argument("--posts-dir", type=Path, default=DEFAULT_POSTS_DIR)
+    parser.add_argument("--js-calc", type=Path, default=DEFAULT_JS_CALC_PATH)
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Dry-run mode: exit with code 1 if any post is out of sync",
+        help="Dry-run mode: exit with code 1 if any post or JS fallback constant is out of sync",
     )
     parser.add_argument("--dump", action="store_true", help="Print computed values and exit")
     args = parser.parse_args()
@@ -335,13 +421,20 @@ def main() -> None:
         return
 
     total_markers, changed = process_posts(args.posts_dir, inline, blocks, check_only=args.check)
+    js_changed = sync_js_fallback_constants(constants, args.js_calc, check_only=args.check)
+    if js_changed:
+        changed.append(str(args.js_calc.relative_to(args.js_calc.parent.parent.parent.parent)))
+
     if args.check:
         if changed:
             print(f"OUT OF SYNC ({len(changed)} files across {total_markers} markers):")
             for fn in changed:
                 print(f"  - {fn}")
             sys.exit(1)
-        print(f"All {total_markers} calc markers across posts are up to date with {constants['year']}.")
+        print(
+            f"All {total_markers} calc markers across posts and tax_calc.js FALLBACK_CONSTANTS "
+            f"are up to date with {constants['year']}."
+        )
     else:
         print(f"Processed {total_markers} calc markers; updated {len(changed)} file(s):")
         for fn in changed:

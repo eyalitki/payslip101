@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "מחשבון שכר ברוטו לנטו ומחשבון העלאה בשכר – תלוש השכר בישראל"
+title: "מחשבון שכר ברוטו לנטו והעלאה בשכר בישראל"
 description: 'מחשבון שכר ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, ביטוח לאומי, מס בריאות, פנסיה, קרן השתלמות וכמה נטו נשאר מכל העלאה בשכר – 100% מקומי בדפדפן'
 date: 2026-12-04 01:30:00 +0200
 last_modified_at: 2026-12-04 01:30:00 +0200
@@ -43,9 +43,9 @@ permalink: /calculators/salary/
 <div class="calc-privacy">
   <strong>פרטיות וקוד פתוח:</strong> כל החישובים מתבצעים מקומית בדפדפן — הנתונים שלכם לא נשלחים לשום שרת.
   קוד המחשבון פתוח לבדיקה ואימות ב-GitHub:
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/salary_calculator.js">salary_calculator.js</a> ·
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/tax_calc.js">tax_calc.js</a> ·
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/salary_calculator.js">salary_calculator.js</a> ·
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/tax_calc.js">tax_calc.js</a> ·
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>
 </div>
 
 <div class="calc-card">
@@ -170,8 +170,8 @@ permalink: /calculators/salary/
 </div>
 
 <div class="calc-sheets-cta">
-  <a class="calc-cta-btn" target="_blank" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת גיליון תלוש השכר המלא (Google Sheets – 2026)</a>
-  <span>הגיליון מציג את הפירוט המלא שורה-אחר-שורה של כל סעיפי התלוש (כולל בונוסים, קופות נפרדות, א.כ.ע וזקיפות מס) ונועד להשוואה ישירה מול התלוש הרשמי מהמעסיק · <a target="_blank" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">לתיקיית הגיליונות (2018–2026)</a>.</span>
+  <a class="calc-cta-btn" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת גיליון תלוש השכר המלא (Google Sheets – 2026)</a>
+  <span>הגיליון מציג את הפירוט המלא שורה-אחר-שורה של כל סעיפי התלוש (כולל בונוסים, קופות נפרדות, א.כ.ע וזקיפות מס) ונועד להשוואה ישירה מול התלוש הרשמי מהמעסיק · <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">לתיקיית הגיליונות (2018–2026)</a>.</span>
 </div>
 
 ## איך המחשבון מחשב את התלוש?

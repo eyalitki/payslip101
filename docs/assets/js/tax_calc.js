@@ -31,7 +31,7 @@
       { min: 60130, max: null, rate: 0.50, prior_tax: 18680.3 }
     ],
     bituach_leumi_brackets: [
-      { min: 0, max: 7703, bl_rate: 0.0104, bl_prior: 0, health_rate: 0.0323, health_prior: 0 },
+      { min: 0, max: 7703, bl_rate: 0.0104, bl_prior: 0.0, health_rate: 0.0323, health_prior: 0.0 },
       { min: 7703, max: 51910, bl_rate: 0.07, bl_prior: 80.1112, health_rate: 0.0517, health_prior: 248.8069 },
       { min: 51910, max: null, bl_rate: 0.0, bl_prior: 3174.6012, health_rate: 0.0, health_prior: 2534.3088 }
     ]

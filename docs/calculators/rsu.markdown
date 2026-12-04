@@ -43,9 +43,9 @@ permalink: /calculators/rsu/
 <div class="calc-privacy">
   <strong>פרטיות וקוד פתוח:</strong> כל החישובים מתבצעים מקומית בדפדפן — הנתונים שלכם לא נשלחים לשום שרת.
   קוד המחשבון פתוח לבדיקה ואימות ב-GitHub:
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/rsu_calculator.js">rsu_calculator.js</a> ·
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/tax_calc.js">tax_calc.js</a> ·
-  <a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/rsu_calculator.js">rsu_calculator.js</a> ·
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/js/tax_calc.js">tax_calc.js</a> ·
+  <a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>
 </div>
 
 <div class="calc-card">
@@ -144,8 +144,8 @@ permalink: /calculators/rsu/
 </div>
 
 <div class="calc-sheets-cta">
-  <a class="calc-cta-btn" target="_blank" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת מחשבון תלוש השכר המלא (Google Sheets – 2026)</a>
-  <span>רוצים לחשב במדויק גם את תלוש השכר החודשי, קופות הגמל ונקודות הזיכוי? <a target="_blank" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">לתיקיית הגיליונות (2018–2026)</a>.</span>
+  <a class="calc-cta-btn" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת מחשבון תלוש השכר המלא (Google Sheets – 2026)</a>
+  <span>רוצים לחשב במדויק גם את תלוש השכר החודשי, קופות הגמל ונקודות הזיכוי? <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">לתיקיית הגיליונות (2018–2026)</a>.</span>
 </div>
 
 ## איך מחושב המס במחשבון RSU?
@@ -171,7 +171,7 @@ permalink: /calculators/rsu/
     <li><a href="/post/מענקי-מניות-לעובדים-סעיף-102/">סעיף 102 לפקודת מס הכנסה – מדריך מיסוי מענקי מניות</a></li>
     <li><a href="/calculators/salary/">מחשבון שכר ברוטו לנטו והעלאה בשכר</a></li>
     <li><a href="/calculators/espp/">מחשבון ESPP – חישוב רווח נטו ומס לתוכנית רכישת מניות</a></li>
-    <li><a target="_blank" href="https://www.nevo.co.il/law_html/law01/255_001.htm#Seif172">סעיף 102 לפקודת מס הכנסה (אתר נבו)</a></li>
+    <li><a target="_blank" rel="noopener noreferrer" href="https://www.nevo.co.il/law_html/law01/255_001.htm#Seif172">סעיף 102 לפקודת מס הכנסה (אתר נבו)</a></li>
   </ul>
 </div>
 

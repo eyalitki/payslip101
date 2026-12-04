@@ -1,6 +1,6 @@
 ---
 layout: default
-title: "מחשבוני שכר ומניות – מחשבון שכר ברוטו לנטו, מחשבון ESPP ומחשבון RSU"
+title: "מחשבוני שכר ומניות – ברוטו לנטו, ESPP ו-RSU"
 description: 'מחשבוני קוד פתוח לחישוב מס ונטו בישראל: מחשבון שכר ברוטו לנטו, מחשבון ESPP אינטראקטיבי, מחשבון RSU לפי סעיף 102 וגיליונות תלוש שכר ב-Google Sheets'
 date: 2026-12-04 01:30:00 +0200
 last_modified_at: 2026-12-04 01:30:00 +0200
@@ -22,10 +22,10 @@ permalink: /calculators/
 לחישוב שורה-אחר-שורה של **כל סעיפי תלוש השכר** (מדרגות מס הכנסה, ביטוח לאומי, ביטוח בריאות, נקודות זיכוי, פנסיה, אובדן כושר עבודה, פיצויים, קרן השתלמות, בונוסים וגילום מס), ניתן להעתיק את תבנית ה-Google Sheets הפומבית. הגיליון מציג את **הפירוט המלא** ונועד **להשוואה ישירה מול התלוש הרשמי מהמעסיק**:
 
 <div class="calc-sheets-cta">
-  <a class="calc-cta-btn" target="_blank" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת גיליון תלוש השכר המלא (Google Sheets – 2026)</a>
-  <span>או לצפייה בכל שנות המס (2018–2026): <a target="_blank" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">תיקיית Google Drive</a>.</span>
+  <a class="calc-cta-btn" target="_blank" rel="noopener noreferrer" href="https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy">להעתקת גיליון תלוש השכר המלא (Google Sheets – 2026)</a>
+  <span>או לצפייה בכל שנות המס (2018–2026): <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing">תיקיית Google Drive</a>.</span>
 </div>
 
 <div class="calc-privacy">
-  <strong>שקיפות וקוד פתוח:</strong> קובץ הקבועים (<a target="_blank" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>) וקוד המחשבונים חשופים ב-<a target="_blank" href="https://github.com/eyalitki/payslip101">GitHub</a> לבדיקה ואימות.
+  <strong>שקיפות וקוד פתוח:</strong> קובץ הקבועים (<a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json">tax_constants.json</a>) וקוד המחשבונים חשופים ב-<a target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101">GitHub</a> לבדיקה ואימות.
 </div>
