@@ -54,6 +54,19 @@
     if (!form) return;
 
     var activeConstants = Tax.FALLBACK_CONSTANTS;
+    var FIELD_SPECS = [
+      { param: 'gross', id: 'salary-gross', type: 'number' },
+      { param: 'raise', id: 'salary-raise', type: 'number' },
+      { param: 'cp', id: 'salary-credit-points', type: 'number' },
+      { param: 'kh', id: 'salary-kh-mode', type: 'select' },
+      { param: 'kh_pct', id: 'salary-kh-custom-pct', type: 'number' },
+      { param: 'dis_scope', id: 'salary-disability-scope', type: 'select' },
+      { param: 'dis_rate', id: 'salary-disability-rate', type: 'number' },
+      { param: 'unsocial', id: 'salary-unsocial', type: 'number' },
+      { param: 'extra', id: 'salary-extra-taxable', type: 'number' }
+    ];
+    var defaults = Tax.readDefaults(FIELD_SPECS);
+    var shareCtrl = null;
 
     function getEl(id) {
       return document.getElementById(id);
@@ -133,7 +146,18 @@
       } else {
         surtaxWarn.hidden = true;
       }
+      if (shareCtrl) shareCtrl.syncUrl(true);
     }
+
+    Tax.applyQueryParams(FIELD_SPECS, root.location ? root.location.search : '');
+    shareCtrl = Tax.setupCalculatorShare({
+      calcName: 'salary',
+      form: form,
+      fieldSpecs: FIELD_SPECS,
+      defaults: defaults,
+      onReset: render
+    });
+    render();
 
     form.addEventListener('input', render);
     form.addEventListener('change', render);

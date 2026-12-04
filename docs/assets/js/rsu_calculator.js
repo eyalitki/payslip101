@@ -67,6 +67,18 @@
     if (!form) return;
 
     var activeConstants = Tax.FALLBACK_CONSTANTS;
+    var FIELD_SPECS = [
+      { param: 'gross', id: 'rsu-gross', type: 'number' },
+      { param: 'shares', id: 'rsu-shares', type: 'number' },
+      { param: 'grant', id: 'rsu-grant-price', type: 'number' },
+      { param: 'sale', id: 'rsu-sale-price', type: 'number' },
+      { param: 'usd', id: 'rsu-usd-ils', type: 'number' },
+      { param: 'surtax', id: 'rsu-surtax', type: 'select' },
+      { param: 'hold24', id: 'rsu-holding-24m', type: 'checkbox' },
+      { param: 'bl', id: 'rsu-include-bl', type: 'checkbox' }
+    ];
+    var defaults = Tax.readDefaults(FIELD_SPECS);
+    var shareCtrl = null;
 
     function getEl(id) {
       return document.getElementById(id);
@@ -114,7 +126,18 @@
       } else {
         lossNote.hidden = true;
       }
+      if (shareCtrl) shareCtrl.syncUrl(true);
     }
+
+    Tax.applyQueryParams(FIELD_SPECS, root.location ? root.location.search : '');
+    shareCtrl = Tax.setupCalculatorShare({
+      calcName: 'rsu',
+      form: form,
+      fieldSpecs: FIELD_SPECS,
+      defaults: defaults,
+      onReset: render
+    });
+    render();
 
     form.addEventListener('input', render);
     form.addEventListener('change', render);

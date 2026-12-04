@@ -1,42 +1,13 @@
 ---
 layout: default
-title: "מחשבון RSU ומחשבון מס RSU – חישוב רווח נטו ומס בישראל"
-description: 'מחשבון RSU אינטראקטיבי לחישוב המס על מענקי מניות לפי סעיף 102 (לפני ואחרי 24 חודשים), מס הכנסה, ביטוח לאומי ומס רווח הון (25% בתוספת מס יסף) – 100% מקומי בדפדפן'
-date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 13:53:00 +0200
+title: "מחשבון RSU ומס RSU – חישוב מס ונטו בישראל"
+description: 'מחשבון RSU אינטראקטיבי לחישוב מס לפי סעיף 102 (לפני ואחרי 24 חודשים), מס הכנסה, ביטוח לאומי ומס רווח הון (25% + מס יסף) – 100% מקומי בדפדפן'
+last_modified_at: 2026-12-04 16:55:00 +0200
 permalink: /calculators/rsu/
+schema_type: WebApplication
+app_name: "מחשבון RSU ומס RSU בישראל"
+image: /assets/images/og/calc-rsu.png
 ---
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "מחשבון RSU ומחשבון מס RSU בישראל",
-  "url": "https://www.payslip101.info/calculators/rsu/",
-  "description": "מחשבון RSU אינטראקטיבי לחישוב מס פירותי, מס רווח הון (25% בתוספת מס יסף לבעלי הכנסות גבוהות) ונטו לבנק לפי סעיף 102 לפקודת מס הכנסה",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Any",
-  "browserRequirements": "Requires JavaScript",
-  "inLanguage": "he-IL",
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "ILS"
-  },
-  "author": {
-    "@type": "Person",
-    "name": "Eyal Itkin",
-    "alternateName": "אייל איטקין",
-    "url": "https://www.payslip101.info/about/",
-    "sameAs": [
-      "https://github.com/eyalitki",
-      "https://www.linkedin.com/in/eyal-itkin-22387014a/",
-      "https://t.me/payslip101"
-    ]
-  }
-}
-</script>
 
 **מחשבון RSU בישראל** מחשב כמה מס הכנסה, ביטוח לאומי, מס רווח הון ומס יסף תשלמו בעת מכירת מניות RSU, וכמה כסף נטו ייכנס בפועל לחשבון הבנק לפי סעיף 102 ומדרגות המס לשנת 2026. להסבר מלא על תקופות הבשלה וכלל השנתיים, ראו את [מדריך RSU מפורט](/post/מענקי-מניות-לעובדים-rsu/).
 
@@ -146,6 +117,11 @@ permalink: /calculators/rsu/
       <span>מס רווח הון (שיעור אפקטיבי: <span id="res-rsu-cg-rate">25.0%</span>)</span>
       <strong id="res-rsu-cg-tax-ils">2,438 ש"ח</strong>
     </div>
+  </div>
+  <div class="calc-actions">
+    <button type="button" id="calc-share-btn" class="calc-action-btn">העתק קישור לחישוב</button>
+    <button type="button" id="calc-reset-btn" class="calc-action-btn calc-action-btn-secondary">איפוס לברירת מחדל</button>
+    <span id="calc-share-status" class="calc-share-status" role="status" aria-live="polite"></span>
   </div>
 </div>
 

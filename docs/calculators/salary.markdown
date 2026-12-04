@@ -2,41 +2,12 @@
 layout: default
 title: "מחשבון שכר ברוטו לנטו בישראל"
 description: 'מחשבון שכר ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, ביטוח לאומי, מס בריאות, פנסיה, קרן השתלמות וכמה נטו נשאר מכל העלאה בשכר – 100% מקומי בדפדפן'
-date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 12:48:00 +0200
+last_modified_at: 2026-12-04 16:55:00 +0200
 permalink: /calculators/salary/
+schema_type: WebApplication
+app_name: "מחשבון שכר ברוטו לנטו בישראל"
+image: /assets/images/og/calc-salary.png
 ---
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "מחשבון שכר ברוטו לנטו בישראל",
-  "url": "https://www.payslip101.info/calculators/salary/",
-  "description": "מחשבון ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זקיפות הטבה, פנסיה, קרן השתלמות וכדאיות העלאה בשכר",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Any",
-  "browserRequirements": "Requires JavaScript",
-  "inLanguage": "he-IL",
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "ILS"
-  },
-  "author": {
-    "@type": "Person",
-    "name": "Eyal Itkin",
-    "alternateName": "אייל איטקין",
-    "url": "https://www.payslip101.info/about/",
-    "sameAs": [
-      "https://github.com/eyalitki",
-      "https://www.linkedin.com/in/eyal-itkin-22387014a/",
-      "https://t.me/payslip101"
-    ]
-  }
-}
-</script>
 
 **מחשבון השכר ברוטו לנטו** מחשב את השכר הנקי שייכנס לבנק לפי מדרגות המס לשנת 2026, כולל מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זיכוי מס לפנסיה, זקיפות הטבה מעל התקרה וסימולציית העלאה בשכר. להסבר המלא על כל סעיפי התלוש, ראו את [סיכום תלוש השכר](/post/סיכום_תלוש_השכר/).
 
@@ -169,6 +140,11 @@ permalink: /calculators/salary/
       <span>נטו מהשקל הבא בברוטו (לפני עיגול הניכויים)</span>
       <strong id="res-sal-marginal-agorot">40.8 אג' נטו מכל שקל העלאה</strong>
     </div>
+  </div>
+  <div class="calc-actions">
+    <button type="button" id="calc-share-btn" class="calc-action-btn">העתק קישור לחישוב</button>
+    <button type="button" id="calc-reset-btn" class="calc-action-btn calc-action-btn-secondary">איפוס לברירת מחדל</button>
+    <span id="calc-share-status" class="calc-share-status" role="status" aria-live="polite"></span>
   </div>
 </div>
 

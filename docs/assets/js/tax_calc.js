@@ -309,6 +309,213 @@
     return formatNumber((Number(rate) || 0) * 100, d) + '%';
   }
 
+  function readDefaults(fieldSpecs) {
+    var defaults = {};
+    if (typeof document === 'undefined') return defaults;
+    for (var i = 0; i < fieldSpecs.length; i++) {
+      var spec = fieldSpecs[i];
+      var el = document.getElementById(spec.id);
+      if (!el) continue;
+      defaults[spec.param] = spec.type === 'checkbox' ? Boolean(el.checked) : String(el.value);
+    }
+    return defaults;
+  }
+
+  function hasSelectOption(el, value) {
+    if (!el.options) return false;
+    for (var i = 0; i < el.options.length; i++) {
+      if (String(el.options[i].value) === value) return true;
+    }
+    return false;
+  }
+
+  function applyQueryParams(fieldSpecs, searchStr) {
+    var URLSearch = root.URLSearchParams || (typeof URLSearchParams === 'function' ? URLSearchParams : null);
+    if (!URLSearch || !searchStr || typeof document === 'undefined') return false;
+    var params = new URLSearch(searchStr);
+    var applied = false;
+    for (var i = 0; i < fieldSpecs.length; i++) {
+      var spec = fieldSpecs[i];
+      if (!params.has(spec.param)) continue;
+      var el = document.getElementById(spec.id);
+      if (!el) continue;
+      var raw = params.get(spec.param);
+      if (spec.type === 'checkbox') {
+        if (raw === '1' || raw === 'true') {
+          el.checked = true;
+          applied = true;
+        } else if (raw === '0' || raw === 'false') {
+          el.checked = false;
+          applied = true;
+        }
+      } else if (spec.type === 'select') {
+        if (hasSelectOption(el, raw)) {
+          el.value = raw;
+          applied = true;
+        }
+      } else {
+        var trimmed = String(raw).trim();
+        if (trimmed !== '' && Number.isFinite(Number(trimmed))) {
+          el.value = trimmed;
+          applied = true;
+        }
+      }
+    }
+    return applied;
+  }
+
+  function buildShareUrl(baseUrl, fieldSpecs, defaults) {
+    if (typeof document === 'undefined') return baseUrl;
+    var pairs = [];
+    for (var i = 0; i < fieldSpecs.length; i++) {
+      var spec = fieldSpecs[i];
+      var el = document.getElementById(spec.id);
+      if (!el) continue;
+      var defVal = defaults[spec.param];
+      if (spec.type === 'checkbox') {
+        var curChecked = Boolean(el.checked);
+        if (curChecked !== Boolean(defVal)) {
+          pairs.push(encodeURIComponent(spec.param) + '=' + (curChecked ? '1' : '0'));
+        }
+      } else if (spec.type === 'select') {
+        var curSel = String(el.value);
+        if (curSel !== String(defVal)) {
+          pairs.push(encodeURIComponent(spec.param) + '=' + encodeURIComponent(curSel));
+        }
+      } else {
+        var curStr = String(el.value).trim();
+        var defStr = String(defVal).trim();
+        var curNum = Number(curStr);
+        var defNum = Number(defStr);
+        var same = curStr !== '' && defStr !== '' && Number.isFinite(curNum) && Number.isFinite(defNum)
+          ? curNum === defNum
+          : curStr === defStr;
+        if (!same && curStr !== '') {
+          pairs.push(encodeURIComponent(spec.param) + '=' + encodeURIComponent(curStr));
+        }
+      }
+    }
+    return pairs.length ? baseUrl + '?' + pairs.join('&') : baseUrl;
+  }
+
+  function copyTextToClipboard(text) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).catch(function () {
+        return false;
+      });
+    }
+    if (typeof document !== 'undefined' && typeof document.createElement === 'function' && document.body) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        // Ignore clipboard errors on unsupported environments
+      }
+      document.body.removeChild(ta);
+    }
+    return Promise.resolve(true);
+  }
+
+  function setupCalculatorShare(options) {
+    var form = options.form;
+    var fieldSpecs = options.fieldSpecs;
+    var defaults = options.defaults;
+    var calcName = options.calcName || 'calculator';
+    var hasInteracted = false;
+    var statusTimer = null;
+
+    function trackEvent(name, params) {
+      if (root.Payslip101Analytics && typeof root.Payslip101Analytics.track === 'function') {
+        root.Payslip101Analytics.track(name, params);
+      }
+    }
+
+    function markInteracted() {
+      if (!hasInteracted) {
+        hasInteracted = true;
+        trackEvent('calculator_interact', { calculator: calcName });
+      }
+    }
+
+    if (form && typeof form.addEventListener === 'function') {
+      form.addEventListener('input', markInteracted);
+      form.addEventListener('change', markInteracted);
+    }
+
+    function getBasePath() {
+      return root.location && root.location.pathname ? root.location.pathname : '';
+    }
+
+    function getFullOriginPath() {
+      if (!root.location) return '';
+      var origin = root.location.origin && root.location.origin !== 'null' ? root.location.origin : '';
+      return origin + (root.location.pathname || '');
+    }
+
+    function syncUrl(isValid) {
+      if (!isValid || !hasInteracted) return;
+      if (root.history && typeof root.history.replaceState === 'function' && root.location) {
+        var nextRelative = buildShareUrl(getBasePath(), fieldSpecs, defaults);
+        root.history.replaceState(null, '', nextRelative);
+      }
+    }
+
+    if (typeof document !== 'undefined') {
+      var shareBtn = document.getElementById('calc-share-btn');
+      var resetBtn = document.getElementById('calc-reset-btn');
+      var statusEl = document.getElementById('calc-share-status');
+
+      if (shareBtn && typeof shareBtn.addEventListener === 'function') {
+        shareBtn.addEventListener('click', function () {
+          var shareUrl = buildShareUrl(getFullOriginPath(), fieldSpecs, defaults);
+          copyTextToClipboard(shareUrl).then(function () {
+            if (statusEl) {
+              statusEl.textContent = 'הקישור הועתק!';
+              if (statusTimer) clearTimeout(statusTimer);
+              if (typeof setTimeout === 'function') {
+                statusTimer = setTimeout(function () {
+                  statusEl.textContent = '';
+                }, 2500);
+              }
+            }
+          });
+          trackEvent('calculator_share_copy', { calculator: calcName });
+        });
+      }
+
+      if (resetBtn && typeof resetBtn.addEventListener === 'function') {
+        resetBtn.addEventListener('click', function () {
+          for (var i = 0; i < fieldSpecs.length; i++) {
+            var spec = fieldSpecs[i];
+            var el = document.getElementById(spec.id);
+            if (!el || !(spec.param in defaults)) continue;
+            if (spec.type === 'checkbox') {
+              el.checked = Boolean(defaults[spec.param]);
+            } else {
+              el.value = String(defaults[spec.param]);
+            }
+          }
+          if (statusEl) statusEl.textContent = '';
+          hasInteracted = false;
+          if (typeof options.onReset === 'function') {
+            options.onReset();
+          }
+          if (root.history && typeof root.history.replaceState === 'function' && root.location) {
+            root.history.replaceState(null, '', getBasePath());
+          }
+        });
+      }
+    }
+
+    return { syncUrl: syncUrl };
+  }
+
   var api = {
     FALLBACK_CONSTANTS: FALLBACK_CONSTANTS,
     excelRound: excelRound,
@@ -322,7 +529,11 @@
     formatNumber: formatNumber,
     formatILS: formatILS,
     formatUSD: formatUSD,
-    formatPct: formatPct
+    formatPct: formatPct,
+    readDefaults: readDefaults,
+    applyQueryParams: applyQueryParams,
+    buildShareUrl: buildShareUrl,
+    setupCalculatorShare: setupCalculatorShare
   };
 
   if (typeof module !== 'undefined' && module.exports) {

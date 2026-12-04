@@ -1,42 +1,13 @@
 ---
 layout: default
-title: "מחשבון ESPP ומחשבון מס ESPP – חישוב רווח נטו ומס בישראל"
+title: "מחשבון ESPP ומס ESPP – חישוב רווח נטו בישראל"
 description: 'מחשבון ESPP אינטראקטיבי לחישוב הרווח נטו, מס ההכנסה, ביטוח לאומי, מס רווח הון (כולל מס יסף) ומנגנון בחירת השער הנמוך – 100% מקומי בדפדפן'
-date: 2026-12-04 01:30:00 +0200
-last_modified_at: 2026-12-04 16:16:00 +0200
+last_modified_at: 2026-12-04 16:55:00 +0200
 permalink: /calculators/espp/
+schema_type: WebApplication
+app_name: "מחשבון ESPP ומס ESPP בישראל"
+image: /assets/images/og/calc-espp.png
 ---
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "מחשבון ESPP ומחשבון מס ESPP בישראל",
-  "url": "https://www.payslip101.info/calculators/espp/",
-  "description": "מחשבון ESPP אינטראקטיבי לחישוב רווח נטו, מס שולי, ביטוח לאומי, מס רווח הון (25% בתוספת מס יסף לבעלי הכנסות גבוהות) והשפעה על התזרים החודשי בישראל",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Any",
-  "browserRequirements": "Requires JavaScript",
-  "inLanguage": "he-IL",
-  "isAccessibleForFree": true,
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "ILS"
-  },
-  "author": {
-    "@type": "Person",
-    "name": "Eyal Itkin",
-    "alternateName": "אייל איטקין",
-    "url": "https://www.payslip101.info/about/",
-    "sameAs": [
-      "https://github.com/eyalitki",
-      "https://www.linkedin.com/in/eyal-itkin-22387014a/",
-      "https://t.me/payslip101"
-    ]
-  }
-}
-</script>
 
 **מחשבון ESPP בישראל** מאפשר לחשב תוך שניות כמה מניות תרכשו, כמה מס הכנסה וביטוח לאומי ינוכו מהטבת הרכישה, כמה מס רווח הון תשלמו במכירה, ומה יהיה הרווח הנקי בנטו – לפי מדרגות המס המעודכנות לשנת 2026. להסבר המעמיק על כל הכללים, ראו את [מדריך ESPP מפורט](/post/מענקי-מניות-לעובדים-espp/).
 
@@ -183,6 +154,11 @@ permalink: /calculators/espp/
       <span>מס רווח הון (שיעור אפקטיבי: <span id="res-espp-cg-rate">25.0%</span>)</span>
       <strong id="res-espp-cg-tax-ils">788 ש"ח</strong>
     </div>
+  </div>
+  <div class="calc-actions">
+    <button type="button" id="calc-share-btn" class="calc-action-btn">העתק קישור לחישוב</button>
+    <button type="button" id="calc-reset-btn" class="calc-action-btn calc-action-btn-secondary">איפוס לברירת מחדל</button>
+    <span id="calc-share-status" class="calc-share-status" role="status" aria-live="polite"></span>
   </div>
 </div>
 

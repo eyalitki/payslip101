@@ -1,11 +1,8 @@
 <!DOCTYPE html>
-<html lang="{{ site.lang | default: "he-IL" }}">
+<html lang="{{ site.lang | default: "he-IL" }}" dir="rtl">
   <head>
     <meta charset="UTF-8">
-
-{% seo %}
-
-    <meta name="google-site-verification" content="L84VL9LaiesEv61pTTSiOdaiZZvpHp51BhSmm8j_-l0" />
+{% include seo-head.html %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#157878">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,39 +10,50 @@
     <link rel="preload" href="/assets/fonts/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-muw.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ '/assets/css/style.css?v=' | append: site.github.build_revision | relative_url }}">
     {% include head-custom.html %}
-    {% if page.collection == 'posts' %}
-      {% include article-schema.html %}
-    {% endif %}
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-V55687XNVG"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-V55687XNVG');
+    </script>
+    <script defer src="/assets/js/analytics_events.js"></script>
   </head>
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V55687XNVG"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-V55687XNVG');
-  </script>
-	
   <body style="background-color:gainsboro;">
-    <div style="text-align: center;">
-      <p>
-        <a id="back-to-home" href="/">עמוד ראשי</a>
-         <text>&nbsp; &nbsp; &nbsp; &nbsp;</text>
-        <a id="back-to-posts" href="/post/">מאמרים</a>
-         <text>&nbsp; &nbsp; &nbsp; &nbsp;</text>
-        <a id="back-to-calculators" href="/calculators/">מחשבונים</a>
-         <text>&nbsp; &nbsp; &nbsp; &nbsp;</text>
-        <a id="back-to-about" href="/about/">אודות</a>
-      </p>
-    </div>
+    <nav class="site-nav" dir="rtl" aria-label="ניווט ראשי">
+      <a id="back-to-home" href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>עמוד ראשי</a>
+      <a id="back-to-posts" href="/post/"{% if page.url == '/post/' or page.collection == 'posts' %} aria-current="page"{% endif %}>מאמרים</a>
+      <a id="back-to-calculators" href="/calculators/"{% if page.url contains '/calculators/' %} aria-current="page"{% endif %}>מחשבונים</a>
+      <a id="back-to-about" href="/about/"{% if page.url == '/about/' %} aria-current="page"{% endif %}>אודות</a>
+    </nav>
     <header class="page-header" role="banner" dir="rtl">
       <h1 class="project-name">{{ page.title | default: site.title | default: site.github.repository_name }}</h1>
-      <h2 class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</h2>
+      <p class="project-tagline">{{ page.description | default: site.description | default: site.github.project_tagline }}</p>
     </header>
 
     <main id="content" class="main-content" role="main">
       <div dir="rtl">
+        {% unless page.url == '/' or page.url == '/404.html' %}
+          <nav class="breadcrumbs" aria-label="פירורי לחם">
+            <a href="/">עמוד ראשי</a>
+            {% if page.collection == 'posts' %}
+              <span class="breadcrumbs-sep" aria-hidden="true">›</span>
+              <a href="/post/">מאמרים</a>
+              <span class="breadcrumbs-sep" aria-hidden="true">›</span>
+              <span aria-current="page">{{ page.title }}</span>
+            {% elsif page.schema_type == 'WebApplication' %}
+              <span class="breadcrumbs-sep" aria-hidden="true">›</span>
+              <a href="/calculators/">מחשבונים</a>
+              <span class="breadcrumbs-sep" aria-hidden="true">›</span>
+              <span aria-current="page">{{ page.title }}</span>
+            {% else %}
+              <span class="breadcrumbs-sep" aria-hidden="true">›</span>
+              <span aria-current="page">{{ page.title }}</span>
+            {% endif %}
+          </nav>
+        {% endunless %}
         {% if page.collection == 'posts' %}
           {% assign modified_date = page.last_modified_at | default: page.updated %}
           <div class="post-meta" aria-label="פרטי המאמר">
@@ -55,6 +63,12 @@
             {% if page.date %}
               <span class="post-meta-published">פורסם: <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%d/%m/%Y" }}</time></span>
             {% endif %}
+            <span class="post-meta-author">מאת: <a href="/about/">{{ site.author.hebrew_name | default: "אייל איטקין" }}</a></span>
+          </div>
+        {% elsif page.schema_type == 'WebApplication' %}
+          {% assign modified_date = page.last_modified_at | default: page.updated %}
+          <div class="post-meta" aria-label="פרטי המחשבון">
+            <span class="post-meta-updated"><strong>מעודכן לשנת המס 2026</strong>{% if modified_date %} · עודכן לאחרונה: <time datetime="{{ modified_date | date_to_xmlschema }}">{{ modified_date | date: "%d/%m/%Y" }}</time>{% endif %}</span>
             <span class="post-meta-author">מאת: <a href="/about/">{{ site.author.hebrew_name | default: "אייל איטקין" }}</a></span>
           </div>
         {% endif %}
@@ -67,9 +81,9 @@
         <div style="text-align: center;">
           <span class="site-footer-credits">
 	    <p>
-	      <a id="link-to-github" target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101"><img src="/assets/images/github.png" type="image/png" style="width:32px;height:32px;" alt="Link to GitHub repository" title="GitHub pages repository"></a>
-	      <a id="link-to-calculator" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing"><img src="/assets/images/sheets_icon.png" type="image/png" style="width:32px;height:32px;" alt="מחשבון חישוב תלוש השכר" title="מחשבון חישוב תלוש השכר"></a>
-	      <a id="link-to-telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/payslip101"><img src="/assets/images/telegram_icon.png" type="image/png" style="width:32px;height:32px;" alt="Telegram group" title="Telegram Group"></a>
+	      <a id="link-to-github" target="_blank" rel="noopener noreferrer" href="https://github.com/eyalitki/payslip101"><img src="/assets/images/github.png" width="32" height="32" loading="lazy" alt="Link to GitHub repository" title="GitHub pages repository"></a>
+	      <a id="link-to-calculator" target="_blank" rel="noopener noreferrer" href="https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing"><img src="/assets/images/sheets_icon.png" width="32" height="32" loading="lazy" alt="מחשבון חישוב תלוש השכר" title="מחשבון חישוב תלוש השכר"></a>
+	      <a id="link-to-telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/payslip101"><img src="/assets/images/telegram_icon.png" width="32" height="32" loading="lazy" alt="Telegram group" title="Telegram Group"></a>
 	    </p>
             <p>
 	      ©2026 תלוש השכר – מדריך למתחילים

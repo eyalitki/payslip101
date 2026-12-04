@@ -29,7 +29,7 @@ function parseAttributes(attrText) {
   return attrs;
 }
 
-async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
+async function mountCalculatorPage(markdownRelPath, calcScriptRelPath, opts = {}) {
   const md = fs.readFileSync(path.join(REPO_ROOT, markdownRelPath), 'utf8');
   const cardStart = md.indexOf('<div class="calc-card">');
   assert.ok(cardStart !== -1, `Missing .calc-card in ${markdownRelPath}`);
@@ -42,6 +42,9 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
   const resElements = [];
   const staticResDefaults = {};
   const listeners = { input: [], change: [] };
+  const buttonListeners = new Map();
+  const historyCalls = [];
+  const copiedTexts = [];
 
   const formMatch = cardHtml.match(/<form\b([^>]*)>([\s\S]*?)<\/form>/);
   assert.ok(formMatch, `Missing <form> in ${markdownRelPath}`);
@@ -80,11 +83,41 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
     const el = {
       tagName: 'SELECT',
       id: attrs.id,
+      options,
       value: chosen.value,
       disabled: Boolean(attrs.disabled)
     };
     controls.push(el);
     if (el.id) elementsById.set(el.id, el);
+  }
+
+  for (const m of cardHtml.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+    const attrs = parseAttributes(m[1]);
+    if (!attrs.id) continue;
+    const btnListeners = [];
+    buttonListeners.set(attrs.id, btnListeners);
+    elementsById.set(attrs.id, {
+      tagName: 'BUTTON',
+      id: attrs.id,
+      textContent: m[2],
+      addEventListener(eventName, handler) {
+        if (eventName === 'click') btnListeners.push(handler);
+      },
+      dispatchClick() {
+        for (const handler of btnListeners) handler();
+      }
+    });
+  }
+
+  const shareStatusMatch = cardHtml.match(/<span\b([^>]*\bid="calc-share-status"[^>]*)>([^<]*)<\/span>/);
+  if (shareStatusMatch) {
+    const attrs = parseAttributes(shareStatusMatch[1]);
+    elementsById.set('calc-share-status', {
+      tagName: 'SPAN',
+      id: 'calc-share-status',
+      hidden: Boolean(attrs.hidden),
+      textContent: shareStatusMatch[2]
+    });
   }
 
   for (const m of cardHtml.matchAll(/<div\b([^>]*)>/g)) {
@@ -188,7 +221,34 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
     addEventListener() {}
   };
 
-  const sandbox = { document: mockDocument, console };
+  const locationObj = {
+    origin: opts.origin || 'https://www.payslip101.info',
+    pathname: opts.pathname || '/calculators/test/',
+    search: opts.search || ''
+  };
+  const sandbox = {
+    document: mockDocument,
+    console,
+    URLSearchParams,
+    location: locationObj,
+    history: {
+      replaceState(_state, _title, nextUrl) {
+        historyCalls.push(nextUrl);
+        const qIdx = String(nextUrl).indexOf('?');
+        locationObj.search = qIdx !== -1 ? String(nextUrl).slice(qIdx) : '';
+      }
+    },
+    navigator: {
+      clipboard: {
+        writeText(txt) {
+          copiedTexts.push(txt);
+          return Promise.resolve();
+        }
+      }
+    },
+    setTimeout() { return 1; },
+    clearTimeout() {}
+  };
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
   vm.createContext(sandbox);
@@ -201,12 +261,18 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath) {
 
   return {
     form,
+    sandbox,
+    historyCalls,
+    copiedTexts,
     elementsById,
     resElements,
     staticResDefaults,
     errorBanner: card.querySelector('.calc-input-error'),
     get(id) {
       return elementsById.get(id);
+    },
+    click(id) {
+      this.get(id).dispatchClick();
     },
     setValue(id, value) {
       this.get(id).value = String(value);
@@ -410,4 +476,71 @@ test('Salary form toggles custom KH field, validates blank inputs, and formats s
   assert.equal(page.errorBanner.hidden, true);
   assert.equal(normalizeBidi(page.get('res-sal-raise-gain').textContent), '-0.06 ש"ח');
   assert.equal(page.get('res-sal-marginal-agorot').textContent, "89.7 אג' נטו מכל שקל העלאה");
+});
+
+test('calculators hydrate from URL query parameters and ignore invalid non-numeric or unknown select values', async () => {
+  const sal = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
+    pathname: '/calculators/salary/',
+    search: '?gross=48000&raise=2000&kh=custom&kh_pct=80&dis_scope=bogus'
+  });
+  assert.equal(sal.errorBanner.hidden, true);
+  assert.equal(sal.get('salary-gross').value, '48000');
+  assert.equal(sal.get('salary-kh-mode').value, 'custom');
+  assert.equal(sal.get('salary-kh-custom-wrap').hidden, false);
+  assert.equal(sal.get('salary-kh-custom-pct').disabled, false);
+  assert.equal(sal.get('salary-disability-scope').value, 'executive');
+
+  const espp = await mountCalculatorPage('docs/calculators/espp.markdown', 'docs/assets/js/espp_calculator.js', {
+    pathname: '/calculators/espp/',
+    search: '?gross=36000&pct=15&start=100&purchase=120&sale=120&lookback=0&surtax=not_an_option'
+  });
+  assert.equal(espp.errorBanner.hidden, true);
+  assert.equal(espp.get('espp-gross').value, '36000');
+  assert.equal(espp.get('espp-lookback').checked, false);
+  assert.equal(espp.get('espp-start-price').disabled, true);
+  assert.equal(espp.get('espp-surtax').value, 'auto');
+
+  const rsu = await mountCalculatorPage('docs/calculators/rsu.markdown', 'docs/assets/js/rsu_calculator.js', {
+    pathname: '/calculators/rsu/',
+    search: '?gross=45000&shares=600&grant=100&sale=160&hold24=1&bl=false'
+  });
+  assert.equal(rsu.errorBanner.hidden, true);
+  assert.equal(rsu.get('rsu-gross').value, '45000');
+  assert.equal(rsu.get('rsu-shares').value, '600');
+  assert.equal(rsu.get('rsu-include-bl').checked, false);
+  assert.equal(rsu.get('res-rsu-insurance-ils').textContent, 'לא נכלל');
+
+  const badNum = await mountCalculatorPage('docs/calculators/rsu.markdown', 'docs/assets/js/rsu_calculator.js', {
+    pathname: '/calculators/rsu/',
+    search: '?shares=-5'
+  });
+  assert.equal(badNum.errorBanner.hidden, false);
+  assert.equal(badNum.get('res-rsu-net-ils').textContent, 'לא זמין');
+});
+
+test('share URL omits defaults, tracks modified fields, copies link, and reset restores defaults', async () => {
+  const page = await mountCalculatorPage('docs/calculators/espp.markdown', 'docs/assets/js/espp_calculator.js', {
+    pathname: '/calculators/espp/'
+  });
+  page.click('calc-share-btn');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(page.copiedTexts[0], 'https://www.payslip101.info/calculators/espp/');
+  assert.equal(page.get('calc-share-status').textContent, 'הקישור הועתק!');
+
+  page.setValue('espp-gross', '36000');
+  page.setChecked('espp-include-bl', false);
+  assert.equal(page.historyCalls.at(-1), '/calculators/espp/?gross=36000&bl=0');
+
+  page.click('calc-share-btn');
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(page.copiedTexts[1], 'https://www.payslip101.info/calculators/espp/?gross=36000&bl=0');
+
+  page.click('calc-reset-btn');
+  assert.equal(page.historyCalls.at(-1), '/calculators/espp/');
+  assert.equal(page.get('calc-share-status').textContent, '');
+  assert.equal(page.get('espp-gross').value, '30000');
+  assert.equal(page.get('espp-include-bl').checked, true);
+  for (const el of page.resElements) {
+    assert.equal(el.textContent, page.staticResDefaults[el.id]);
+  }
 });

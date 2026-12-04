@@ -28,6 +28,7 @@ github_username:  eyalitki
 lang: he-IL
 locale: he_IL
 logo: /assets/images/favicon.png
+default_image: /assets/images/og/default.png
 
 author:
   name: Eyal Itkin
@@ -35,7 +36,7 @@ author:
   github: eyalitki
 
 social:
-  name: Eyal Itkin
+  name: Payslip101
   links:
     - https://github.com/eyalitki
     - https://www.linkedin.com/in/eyal-itkin-22387014a/
@@ -46,7 +47,6 @@ remote_theme: pages-themes/cayman@v0.2.0
 plugins:
   - jekyll-feed
   - jekyll-remote-theme
-  - jekyll-seo-tag
   - jekyll-sitemap
   - jekyll-redirect-from
 

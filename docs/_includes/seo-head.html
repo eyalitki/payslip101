@@ -1,0 +1,239 @@
+{%- assign is_post = false -%}
+{%- if page.collection == 'posts' -%}{%- assign is_post = true -%}{%- endif -%}
+{%- assign is_404 = false -%}
+{%- if page.url == '/404.html' -%}{%- assign is_404 = true -%}{%- endif -%}
+{%- assign canonical_url = page.url | replace: '/index.html', '/' | absolute_url -%}
+{%- assign page_title = page.title | default: site.title -%}
+{%- if page_title == site.title -%}
+  {%- assign doc_title = site.title -%}
+{%- else -%}
+  {%- assign doc_title = page_title | append: ' | ' | append: site.title -%}
+{%- endif -%}
+{%- assign seo_desc = page.description | default: site.description | strip_html | strip_newlines | normalize_whitespace | strip -%}
+{%- assign seo_image_path = page.image | default: site.default_image | default: '/assets/images/og/default.png' -%}
+{%- assign seo_image = seo_image_path | absolute_url -%}
+{%- assign seo_image_alt = page.image_alt | default: page_title -%}
+{%- assign modified_date = page.last_modified_at | default: page.updated | default: page.date -%}
+
+<title>{{ doc_title | escape }}</title>
+<meta name="description" content="{{ seo_desc | escape }}">
+<meta name="author" content="{{ site.author.name | default: 'Eyal Itkin' | escape }}">
+{% if is_404 -%}
+<meta name="robots" content="noindex, follow">
+{% else -%}
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="{{ canonical_url }}">
+{% endif -%}
+<meta name="google-site-verification" content="L84VL9LaiesEv61pTTSiOdaiZZvpHp51BhSmm8j_-l0">
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:locale" content="{{ site.locale | default: 'he_IL' }}">
+<meta property="og:type" content="{% if is_post %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:description" content="{{ seo_desc | escape }}">
+{% unless is_404 -%}
+<meta property="og:url" content="{{ canonical_url }}">
+{% endunless -%}
+<meta property="og:image" content="{{ seo_image }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ seo_image_alt | escape }}">
+{% if is_post -%}
+{% if page.date -%}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+{% endif -%}
+{% if modified_date -%}<meta property="article:modified_time" content="{{ modified_date | date_to_xmlschema }}">
+{% endif -%}
+{% endif -%}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page_title | escape }}">
+<meta name="twitter:description" content="{{ seo_desc | escape }}">
+<meta name="twitter:image" content="{{ seo_image }}">
+<link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }}" href="{{ '/feed.xml' | absolute_url }}">
+
+{% unless is_404 -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": {{ "/#website" | absolute_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "alternateName": {{ site.description | jsonify }},
+      "url": {{ "/" | absolute_url | jsonify }},
+      "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+      "publisher": {
+        "@id": {{ "/#organization" | absolute_url | jsonify }}
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": {{ "/#organization" | absolute_url | jsonify }},
+      "name": {{ site.title | jsonify }},
+      "url": {{ "/" | absolute_url | jsonify }},
+      "logo": {
+        "@type": "ImageObject",
+        "url": {{ site.logo | absolute_url | jsonify }}
+      }
+    },
+    {
+      "@type": "Person",
+      "@id": {{ "/#author" | absolute_url | jsonify }},
+      "name": {{ site.author.name | default: "Eyal Itkin" | jsonify }},
+      "alternateName": {{ site.author.hebrew_name | default: "אייל איטקין" | jsonify }},
+      "url": {{ "/about/" | absolute_url | jsonify }},
+      "sameAs": {{ site.social.links | jsonify }}
+    }
+    {%- if is_post -%},
+    {
+      "@type": "Article",
+      "@id": {{ canonical_url | append: "#article" | jsonify }},
+      "headline": {{ page_title | jsonify }},
+      "description": {{ seo_desc | jsonify }},
+      "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ canonical_url | jsonify }}
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": {{ seo_image | jsonify }},
+        "width": 1200,
+        "height": 630
+      },
+      {%- if page.date %}
+      "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+      {%- endif %}
+      "dateModified": {{ modified_date | date_to_xmlschema | jsonify }},
+      "author": {
+        "@id": {{ "/#author" | absolute_url | jsonify }}
+      },
+      "publisher": {
+        "@id": {{ "/#organization" | absolute_url | jsonify }}
+      },
+      "isPartOf": {
+        "@id": {{ "/#website" | absolute_url | jsonify }}
+      }
+    }
+    {%- elsif page.schema_type == 'WebApplication' -%},
+    {
+      "@type": "WebApplication",
+      "@id": {{ canonical_url | append: "#app" | jsonify }},
+      "name": {{ page.app_name | default: page_title | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "description": {{ seo_desc | jsonify }},
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "ILS"
+      },
+      "image": {
+        "@type": "ImageObject",
+        "url": {{ seo_image | jsonify }},
+        "width": 1200,
+        "height": 630
+      },
+      {%- if modified_date %}
+      "dateModified": {{ modified_date | date_to_xmlschema | jsonify }},
+      {%- endif %}
+      "author": {
+        "@id": {{ "/#author" | absolute_url | jsonify }}
+      },
+      "publisher": {
+        "@id": {{ "/#organization" | absolute_url | jsonify }}
+      },
+      "isPartOf": {
+        "@id": {{ "/#website" | absolute_url | jsonify }}
+      }
+    }
+    {%- elsif page.url == '/about/' -%},
+    {
+      "@type": "ProfilePage",
+      "@id": {{ canonical_url | append: "#profile" | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ seo_desc | jsonify }},
+      "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+      {%- if modified_date %}
+      "dateModified": {{ modified_date | date_to_xmlschema | jsonify }},
+      {%- endif %}
+      "mainEntity": {
+        "@id": {{ "/#author" | absolute_url | jsonify }}
+      },
+      "isPartOf": {
+        "@id": {{ "/#website" | absolute_url | jsonify }}
+      }
+    }
+    {%- elsif page.url == '/post/' or page.url == '/calculators/' -%},
+    {
+      "@type": "CollectionPage",
+      "@id": {{ canonical_url | append: "#collection" | jsonify }},
+      "url": {{ canonical_url | jsonify }},
+      "name": {{ page_title | jsonify }},
+      "description": {{ seo_desc | jsonify }},
+      "inLanguage": {{ site.lang | default: "he-IL" | jsonify }},
+      {%- if modified_date %}
+      "dateModified": {{ modified_date | date_to_xmlschema | jsonify }},
+      {%- endif %}
+      "isPartOf": {
+        "@id": {{ "/#website" | absolute_url | jsonify }}
+      }
+    }
+    {%- endif -%}
+    {%- unless page.url == '/' -%},
+    {
+      "@type": "BreadcrumbList",
+      "@id": {{ canonical_url | append: "#breadcrumb" | jsonify }},
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "עמוד ראשי",
+          "item": {{ "/" | absolute_url | jsonify }}
+        },
+        {%- if is_post -%}
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "מאמרים",
+          "item": {{ "/post/" | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical_url | jsonify }}
+        }
+        {%- elsif page.schema_type == 'WebApplication' -%}
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "מחשבונים",
+          "item": {{ "/calculators/" | absolute_url | jsonify }}
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical_url | jsonify }}
+        }
+        {%- else -%}
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": {{ page_title | jsonify }},
+          "item": {{ canonical_url | jsonify }}
+        }
+        {%- endif -%}
+      ]
+    }
+    {%- endunless -%}
+  ]
+}
+</script>
+{% endunless -%}

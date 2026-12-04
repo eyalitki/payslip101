@@ -124,6 +124,22 @@
     if (!form) return;
 
     var activeConstants = Tax.FALLBACK_CONSTANTS;
+    var FIELD_SPECS = [
+      { param: 'gross', id: 'espp-gross', type: 'number' },
+      { param: 'track', id: 'espp-track', type: 'select' },
+      { param: 'pct', id: 'espp-contrib-pct', type: 'number' },
+      { param: 'months', id: 'espp-period-months', type: 'number' },
+      { param: 'disc', id: 'espp-discount-pct', type: 'number' },
+      { param: 'usd', id: 'espp-usd-ils', type: 'number' },
+      { param: 'start', id: 'espp-start-price', type: 'number' },
+      { param: 'purchase', id: 'espp-purchase-price', type: 'number' },
+      { param: 'sale', id: 'espp-sale-price', type: 'number' },
+      { param: 'surtax', id: 'espp-surtax', type: 'select' },
+      { param: 'lookback', id: 'espp-lookback', type: 'checkbox' },
+      { param: 'bl', id: 'espp-include-bl', type: 'checkbox' }
+    ];
+    var defaults = Tax.readDefaults(FIELD_SPECS);
+    var shareCtrl = null;
 
     function getEl(id) {
       return document.getElementById(id);
@@ -186,7 +202,18 @@
       } else {
         lossWarn.hidden = true;
       }
+      if (shareCtrl) shareCtrl.syncUrl(true);
     }
+
+    Tax.applyQueryParams(FIELD_SPECS, root.location ? root.location.search : '');
+    shareCtrl = Tax.setupCalculatorShare({
+      calcName: 'espp',
+      form: form,
+      fieldSpecs: FIELD_SPECS,
+      defaults: defaults,
+      onReset: render
+    });
+    render();
 
     form.addEventListener('input', render);
     form.addEventListener('change', render);
