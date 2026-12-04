@@ -35,7 +35,7 @@
 
 - **ASCII Quotes Only (`"`):** Always use standard ASCII double quotes `"` for Hebrew abbreviations (`ש"ח`, `קה"ש`, `א.כ.ע`, `נ"ז`, `סה"כ`). **Never** use Unicode Hebrew gershayim (`U+05F4`).
 - **RTL/Bidi Safety:**
-  - Never leave mixed Hebrew/English strings in titles, headers, or taglines where bidi reordering scrambles word order (e.g., isolate or wrap English acronyms like `ESPP`, `RSU`, `Lookback` cleanly; inspect rendered HTML/SVG in browser).
+  - Never leave mixed Hebrew/English strings in titles, headers, or taglines where bidi reordering scrambles word order (e.g., isolate or wrap English acronyms like `ESPP`, `RSU` cleanly; inspect rendered HTML/SVG in browser).
   - Omit trailing periods `.` in headers and titles to avoid RTL punctuation flipping.
 - **Established Hebrew Phrasing Rules:**
   - `אגורות` is feminine (`שבה נשארות`, never `שבה נשארים`).
@@ -60,7 +60,7 @@
 - **Interactive Calculators (`docs/calculators/{index,salary,espp,rsu}.markdown` + `docs/assets/js/`):**
   - **100% Client-Side:** All calculations run locally in the browser with no external data transmission.
   - **Defaults:** Equity calculators (`espp`, `rsu`) default to `30,000` ILS monthly salary and `3.25` USD/ILS exchange rate.
-  - **ESPP Rules:** Whole shares only (no fractional purchases); clearly display whole shares purchased and leftover cash returned/carried over. Support non-trustee (Form 927) and Section 102 trustee tracks, Lookback pricing, IRS $25k cap check, and surtax tiers (`0% / 3% / 5%`).
+  - **ESPP Rules:** Whole shares only (no fractional purchases); clearly display whole shares purchased and leftover cash returned/carried over. Support non-trustee (Form 927) and Section 102 trustee tracks, minimum-of-start/end pricing (describe in UI/prose in Hebrew such as `השער הנמוך בין תחילת וסוף התקופה` rather than `"Lookback"`), IRS $25k cap check, and surtax tiers (`0% / 3% / 5%`).
   - **RSU & Equity Tax Modeling:** Model employment-income tax, Bituach Leumi/Health ceiling room, and two-tier surtax (`3%` combined / `2%` capital-only above annual threshold) across a 12-month flat-salary year, with explicit surtax tier selection (`0% / 3% / 5%`).
   - **Salary Calculator Rules:** Support Keren Hishtalmut modes (`full`, `capped`, custom `%` of salary e.g. `80%`, `none`), disability insurance (`א.כ.ע`) scope (executive insurance only [default] vs. full salary, ordered RTL), recurring unsocial income (`תוספות שוטפות`), and exact `1/12` `employer_severance_rate`.
   - **Validation & Pre-Rendered Defaults:** Invalid inputs must display `לא זמין`; inactive controls must be disabled. Static pre-rendered default outputs in `docs/calculators/{salary,espp,rsu}.markdown` must match live JS output for default inputs (enforced by `scripts/test_calculators.js`).
