@@ -46,7 +46,7 @@
 - **Link Anchor Text:** Avoid trailing `/` in visible link anchor text (e.g., `[https://www.payslip101.info](https://www.payslip101.info/)` or `[payslip101.info/calculators](https://www.payslip101.info/calculators/)`).
 - **Tables & Charts:** Use responsive RTL HTML tables (`<div class="rtl-table-wrap"><table class="rtl-table">`) and script-generated vector SVGs instead of static PNG screenshots of tax tables or graphs.
 - **Inline Math Formatting:** Write simple math expressions in Hebrew prose as plain text (e.g., `(6 × 5)`), never wrapped in Markdown backticks (`<code>`), whose light box clashes with the `gainsboro` page background.
-- **Spaced LTR Ranges:** Format numeric and percentage ranges left-to-right with spaces around the en-dash (e.g., `19K – 25.1K`, `31% – 35%`, `0 – 10`; use LRM `\u200e` inside RTL SVG text when needed).
+- **Spaced LTR Ranges (SVG Graphs Only):** In script-generated SVG charts/diagrams, format numeric and percentage ranges left-to-right with spaces around the en-dash (e.g., `19K – 25.1K`, `31% – 35%`, `0 – 10`; use LRM `\u200e` inside RTL SVG text when needed). Keep existing prose ranges as-is.
 
 ---
 
