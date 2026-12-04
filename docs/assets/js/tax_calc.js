@@ -1,0 +1,279 @@
+(function (root) {
+  'use strict';
+
+  var FALLBACK_CONSTANTS = {
+    year: 2026,
+    credit_point_monthly: 242,
+    pension_credit_income_cap: 9700,
+    pension_credit_employee_cap: 679,
+    pension_credit_rate: 0.35,
+    pension_salary_cap: 27102,
+    pension_employer_tax_cap_salary: 34423,
+    pension_employer_max_rate_for_cap: 0.075,
+    keren_hishtalmut_cap: 15712,
+    severance_monthly_cap: 45600,
+    employee_pension_rate: 0.06,
+    employer_pension_rate: 0.065,
+    employer_severance_rate: 0.0833,
+    employee_kh_rate: 0.025,
+    employer_kh_rate: 0.075,
+    surtax_monthly_threshold: 60130,
+    surtax_rate: 0.03,
+    surtax_capital_extra_rate: 0.02,
+    capital_gains_rate: 0.25,
+    income_tax_brackets: [
+      { min: 0, max: 7010, rate: 0.10, prior_tax: 0 },
+      { min: 7010, max: 10060, rate: 0.14, prior_tax: 701 },
+      { min: 10060, max: 19000, rate: 0.20, prior_tax: 1128 },
+      { min: 19000, max: 25100, rate: 0.31, prior_tax: 2916 },
+      { min: 25100, max: 46690, rate: 0.35, prior_tax: 4807 },
+      { min: 46690, max: 60130, rate: 0.47, prior_tax: 12363.5 },
+      { min: 60130, max: null, rate: 0.50, prior_tax: 18680.3 }
+    ],
+    bituach_leumi_brackets: [
+      { min: 0, max: 7703, bl_rate: 0.0104, bl_prior: 0, health_rate: 0.0323, health_prior: 0 },
+      { min: 7703, max: 51910, bl_rate: 0.07, bl_prior: 80.1112, health_rate: 0.0517, health_prior: 248.8069 },
+      { min: 51910, max: null, bl_rate: 0.0, bl_prior: 3174.6012, health_rate: 0.0, health_prior: 2534.3088 }
+    ]
+  };
+
+  function excelRound(value, digits) {
+    var d = digits || 0;
+    var scale = Math.pow(10, d);
+    if (value >= 0) {
+      return Math.floor(value * scale + 0.5 + 1e-12) / scale;
+    }
+    return -Math.floor(-value * scale + 0.5 + 1e-12) / scale;
+  }
+
+  function lookupBracket(value, brackets) {
+    var chosen = brackets[0];
+    for (var i = 0; i < brackets.length; i++) {
+      if (value >= brackets[i].min) {
+        chosen = brackets[i];
+      } else {
+        break;
+      }
+    }
+    return chosen;
+  }
+
+  function resolveKhSalary(g, khCap, khModeOrBool, khCustomPct) {
+    if (khModeOrBool === 'none') return 0;
+    if (khModeOrBool === false || khModeOrBool === 'capped') return Math.min(g, khCap);
+    if (khModeOrBool === 'custom') {
+      var pct = Math.max(0, Math.min(100, Number(khCustomPct) || 0));
+      return g * (pct / 100);
+    }
+    return g;
+  }
+
+  function computeTaxableComponents(gross, constants, optsOrKhMode, additionalTaxable) {
+    var c = constants || FALLBACK_CONSTANTS;
+    var o = (optsOrKhMode && typeof optsOrKhMode === 'object')
+      ? optsOrKhMode
+      : { khMode: optsOrKhMode, additionalTaxable: additionalTaxable };
+    var g = Math.max(0, Number(gross) || 0);
+    var unsocial = Math.max(0, Number(o.unsocialIncome) || 0);
+    var extra = Math.max(0, Number(o.additionalTaxable) || 0);
+    var khMode = o.khMode !== undefined ? o.khMode : (o.fullKh === false ? 'capped' : 'full');
+    var khSalary = resolveKhSalary(g, c.keren_hishtalmut_cap, khMode, o.khCustomPct);
+    var khTaxable = Math.max(0, khSalary - c.keren_hishtalmut_cap) * c.employer_kh_rate;
+
+    var pensionCap = c.pension_salary_cap;
+    var dRate = Math.max(0, Math.min(0.025, (Number(o.disabilityRatePct) || 0) / 100));
+    var erPensionReg = Math.min(g, pensionCap) * c.employer_pension_rate;
+    var erPensionExec = Math.max(0, g - pensionCap) * Math.max(0, c.employer_pension_rate - dRate);
+    var disabilityBase = (o.disabilityScope === 'all' && g > pensionCap) ? g : Math.max(0, g - pensionCap);
+    var erDisability = disabilityBase * dRate;
+    var erPensionTotal = erPensionReg + erPensionExec + erDisability;
+    var erPensionLimit = excelRound(c.pension_employer_tax_cap_salary * c.pension_employer_max_rate_for_cap, 2);
+    var pensionTaxable = Math.max(0, erPensionTotal - erPensionLimit);
+
+    var erSev = g * c.employer_severance_rate;
+    var sevTaxable = Math.max(0, erSev - c.severance_monthly_cap / 12);
+
+    return {
+      gross: g,
+      unsocialIncome: unsocial,
+      khSalary: khSalary,
+      khTaxable: khTaxable,
+      pensionTaxable: pensionTaxable,
+      sevTaxable: sevTaxable,
+      additionalTaxable: extra,
+      erPension: erPensionReg + erPensionExec,
+      erDisability: erDisability,
+      erPensionTotal: erPensionTotal,
+      taxableIncome: g + unsocial + extra + khTaxable + pensionTaxable + sevTaxable
+    };
+  }
+
+  function calculateTaxableIncome(gross, constants, fullKh) {
+    return computeTaxableComponents(gross, constants, fullKh, 0).taxableIncome;
+  }
+
+  function calculatePayslip(gross, constants, opts) {
+    var c = constants || FALLBACK_CONSTANTS;
+    var o = opts || {};
+    var creditPoints = o.creditPoints === undefined ? 2.25 : Math.max(0, Number(o.creditPoints) || 0);
+    var roundTaxes = o.roundTaxes !== false;
+
+    var comp = computeTaxableComponents(gross, c, o);
+    var g = comp.gross;
+    var it = lookupBracket(comp.taxableIncome, c.income_tax_brackets);
+    var bl = lookupBracket(comp.taxableIncome, c.bituach_leumi_brackets);
+
+    var employeePension = g * c.employee_pension_rate;
+    var employeeKh = comp.khSalary * c.employee_kh_rate;
+    var employerPension = comp.erPension;
+    var employerDisability = comp.erDisability;
+    var employerSeverance = g * c.employer_severance_rate;
+    var employerKh = comp.khSalary * c.employer_kh_rate;
+
+    var grossIncomeTax = it.rate * (comp.taxableIncome - it.min) + it.prior_tax;
+    var creditsShield = creditPoints * c.credit_point_monthly;
+    var pensionCredit = Math.min(c.pension_credit_employee_cap, employeePension) * c.pension_credit_rate;
+    var incomeTaxRaw = Math.max(0, grossIncomeTax - creditsShield - pensionCredit);
+    var blRaw = bl.bl_rate * (comp.taxableIncome - bl.min) + bl.bl_prior;
+    var healthRaw = bl.health_rate * (comp.taxableIncome - bl.min) + bl.health_prior;
+
+    var incomeTax = roundTaxes ? excelRound(incomeTaxRaw, 0) : incomeTaxRaw;
+    var bituachLeumi = roundTaxes ? excelRound(blRaw, 0) : blRaw;
+    var healthTax = roundTaxes ? excelRound(healthRaw, 0) : healthRaw;
+    var totalTaxes = incomeTax + bituachLeumi + healthTax;
+    var employeeDeductions = employeePension + employeeKh;
+    var totalGrossCash = g + comp.unsocialIncome;
+    var net = totalGrossCash - employeeDeductions - totalTaxes;
+
+    return {
+      gross: g,
+      unsocialIncome: comp.unsocialIncome,
+      totalGrossCash: totalGrossCash,
+      taxableIncome: comp.taxableIncome,
+      zkifaTotal: comp.khTaxable + comp.pensionTaxable + comp.sevTaxable,
+      khTaxable: comp.khTaxable,
+      pensionTaxable: comp.pensionTaxable,
+      sevTaxable: comp.sevTaxable,
+      additionalTaxable: comp.additionalTaxable,
+      grossIncomeTax: grossIncomeTax,
+      creditsShield: creditsShield,
+      pensionCredit: pensionCredit,
+      incomeTax: incomeTax,
+      bituachLeumi: bituachLeumi,
+      healthTax: healthTax,
+      totalTaxes: totalTaxes,
+      employeePension: employeePension,
+      employeeKh: employeeKh,
+      employeeDeductions: employeeDeductions,
+      employerPension: employerPension,
+      employerDisability: employerDisability,
+      employerSeverance: employerSeverance,
+      employerKh: employerKh,
+      employerDepositsTotal: comp.erPensionTotal + employerSeverance + employerKh,
+      net: net,
+      netRatio: totalGrossCash > 0 ? net / totalGrossCash : 0,
+      marginalItRate: it.rate,
+      marginalBlCombinedRate: bl.bl_rate + bl.health_rate
+    };
+  }
+
+  function marginalNetAgorot(gross, constants, opts) {
+    var o = opts || {};
+    var unrounded = {
+      creditPoints: o.creditPoints,
+      khMode: o.khMode,
+      khCustomPct: o.khCustomPct,
+      fullKh: o.fullKh,
+      unsocialIncome: o.unsocialIncome,
+      additionalTaxable: o.additionalTaxable,
+      disabilityRatePct: o.disabilityRatePct,
+      disabilityScope: o.disabilityScope,
+      roundTaxes: false
+    };
+    var g = Math.max(0, Number(gross) || 0);
+    var p0 = calculatePayslip(g, constants, unrounded);
+    var p1 = calculatePayslip(g + 1, constants, unrounded);
+    return excelRound((p1.net - p0.net) * 100, 1);
+  }
+
+  function getMarginalRates(gross, constants, fullKh) {
+    var c = constants || FALLBACK_CONSTANTS;
+    var taxableIncome = calculateTaxableIncome(gross, c, fullKh !== false);
+    var it = lookupBracket(taxableIncome, c.income_tax_brackets);
+    var bl = lookupBracket(taxableIncome, c.bituach_leumi_brackets);
+    var incomeTaxRate = it.rate;
+    var bituachLeumiRate = bl.bl_rate;
+    var healthTaxRate = bl.health_rate;
+    var blCombinedRate = bituachLeumiRate + healthTaxRate;
+    var blCeiling = c.bituach_leumi_brackets[1].max;
+    var aboveBlCeiling = taxableIncome >= blCeiling;
+    var inSurtax = taxableIncome >= c.surtax_monthly_threshold;
+
+    return {
+      taxableIncome: taxableIncome,
+      incomeTaxRate: incomeTaxRate,
+      bituachLeumiRate: bituachLeumiRate,
+      healthTaxRate: healthTaxRate,
+      blCombinedRate: blCombinedRate,
+      totalPayrollTaxRate: incomeTaxRate + blCombinedRate,
+      aboveBlCeiling: aboveBlCeiling,
+      inSurtax: inSurtax
+    };
+  }
+
+  function loadConstants() {
+    if (typeof fetch !== 'function') {
+      return Promise.resolve(FALLBACK_CONSTANTS);
+    }
+    return fetch('/assets/data/tax_constants.json')
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .catch(function () {
+        return FALLBACK_CONSTANTS;
+      });
+  }
+
+  function formatNumber(num, decimals) {
+    var d = typeof decimals === 'number' ? decimals : 0;
+    var n = Number(num);
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('he-IL', {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
+    });
+  }
+
+  function formatILS(num, decimals) {
+    return formatNumber(num, typeof decimals === 'number' ? decimals : 0) + ' ש"ח';
+  }
+
+  function formatUSD(num, decimals) {
+    return '$' + formatNumber(num, typeof decimals === 'number' ? decimals : 2);
+  }
+
+  function formatPct(rate, decimals) {
+    var d = typeof decimals === 'number' ? decimals : 1;
+    return formatNumber((Number(rate) || 0) * 100, d) + '%';
+  }
+
+  var api = {
+    FALLBACK_CONSTANTS: FALLBACK_CONSTANTS,
+    excelRound: excelRound,
+    calculateTaxableIncome: calculateTaxableIncome,
+    calculatePayslip: calculatePayslip,
+    marginalNetAgorot: marginalNetAgorot,
+    getMarginalRates: getMarginalRates,
+    loadConstants: loadConstants,
+    formatNumber: formatNumber,
+    formatILS: formatILS,
+    formatUSD: formatUSD,
+    formatPct: formatPct
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.Payslip101Tax = api;
+})(typeof window !== 'undefined' ? window : globalThis);

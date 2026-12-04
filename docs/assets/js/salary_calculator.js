@@ -1,0 +1,154 @@
+(function (root) {
+  'use strict';
+
+  var Tax = root.Payslip101Tax || (typeof require === 'function' ? require('./tax_calc.js') : null);
+
+  function calculateSalaryAndRaise(inputs, constants) {
+    var c = constants || Tax.FALLBACK_CONSTANTS;
+    var grossMonthly = Math.max(0, Number(inputs.grossMonthly) || 0);
+    var creditPoints = inputs.creditPoints === undefined ? 2.25 : Math.max(0, Number(inputs.creditPoints) || 0);
+    var khMode = inputs.khMode || 'full';
+    var khCustomPct = inputs.khCustomPct === undefined ? 80 : Math.max(0, Math.min(100, Number(inputs.khCustomPct) || 0));
+    var unsocialIncome = Math.max(0, Number(inputs.unsocialIncome) || 0);
+    var additionalTaxable = Math.max(0, Number(inputs.additionalTaxable) || 0);
+    var disabilityRatePct = Math.max(0, Math.min(2.5, Number(inputs.disabilityRatePct) || 0));
+    var disabilityScope = inputs.disabilityScope || 'executive';
+    var raiseAmount = Math.max(0, Number(inputs.raiseAmount) || 0);
+
+    var opts = {
+      creditPoints: creditPoints,
+      khMode: khMode,
+      khCustomPct: khCustomPct,
+      unsocialIncome: unsocialIncome,
+      additionalTaxable: additionalTaxable,
+      disabilityRatePct: disabilityRatePct,
+      disabilityScope: disabilityScope,
+      roundTaxes: true
+    };
+
+    var current = Tax.calculatePayslip(grossMonthly, c, opts);
+    var afterRaise = Tax.calculatePayslip(grossMonthly + raiseAmount, c, opts);
+    var marginalAgorot = Tax.marginalNetAgorot(grossMonthly, c, opts);
+
+    var raiseNetGain = afterRaise.net - current.net;
+    var raiseKeptRatio = raiseAmount > 0 ? raiseNetGain / raiseAmount : 0;
+    var totalOutflows = current.totalTaxes + current.employeeDeductions;
+    var blCeiling = c.bituach_leumi_brackets[1].max;
+
+    return {
+      current: current,
+      afterRaise: afterRaise,
+      raiseAmount: raiseAmount,
+      raiseNetGain: raiseNetGain,
+      raiseKeptRatio: raiseKeptRatio,
+      marginalAgorot: marginalAgorot,
+      totalOutflows: totalOutflows,
+      aboveBlCeiling: current.taxableIncome >= blCeiling,
+      inSurtax: current.taxableIncome >= c.surtax_monthly_threshold
+    };
+  }
+
+  function initSalaryPage() {
+    if (typeof document === 'undefined') return;
+    var form = document.getElementById('salary-calc-form');
+    if (!form) return;
+
+    var activeConstants = Tax.FALLBACK_CONSTANTS;
+
+    function getEl(id) {
+      return document.getElementById(id);
+    }
+
+    function readInputs() {
+      var cpVal = parseFloat(getEl('salary-credit-points').value);
+      var customKhEl = getEl('salary-kh-custom-pct');
+      var unsocialEl = getEl('salary-unsocial');
+      var disRateEl = getEl('salary-disability-rate');
+      var disScopeEl = getEl('salary-disability-scope');
+      var customKhVal = customKhEl ? parseFloat(customKhEl.value) : 80;
+      var unsocialVal = unsocialEl ? parseFloat(unsocialEl.value) : 0;
+      var disRateVal = disRateEl ? parseFloat(disRateEl.value) : 0;
+      return {
+        grossMonthly: parseFloat(getEl('salary-gross').value),
+        creditPoints: isFinite(cpVal) ? cpVal : 0,
+        khMode: getEl('salary-kh-mode').value,
+        khCustomPct: isFinite(customKhVal) ? customKhVal : 0,
+        unsocialIncome: isFinite(unsocialVal) ? unsocialVal : 0,
+        additionalTaxable: parseFloat(getEl('salary-extra-taxable').value),
+        disabilityRatePct: isFinite(disRateVal) ? disRateVal : 0,
+        disabilityScope: disScopeEl ? disScopeEl.value : 'executive',
+        raiseAmount: parseFloat(getEl('salary-raise').value)
+      };
+    }
+
+    function render() {
+      var inputs = readInputs();
+      var customWrap = getEl('salary-kh-custom-wrap');
+      if (customWrap) {
+        customWrap.hidden = inputs.khMode !== 'custom';
+      }
+      var res = calculateSalaryAndRaise(inputs, activeConstants);
+      var cur = res.current;
+
+      getEl('res-sal-net').textContent = Tax.formatILS(cur.net, 0);
+      getEl('res-sal-net-ratio').textContent = Tax.formatPct(cur.netRatio, 1);
+      getEl('res-sal-gross').textContent = Tax.formatILS(cur.totalGrossCash, 0);
+
+      getEl('res-sal-total-out').textContent = Tax.formatILS(res.totalOutflows, 0);
+      getEl('res-sal-total-taxes').textContent = Tax.formatILS(cur.totalTaxes, 0);
+      getEl('res-sal-emp-ded').textContent = Tax.formatILS(cur.employeeDeductions, 0);
+
+      getEl('res-sal-raise-amt').textContent = Tax.formatILS(res.raiseAmount, 0);
+      getEl('res-sal-raise-gain').textContent = Tax.formatILS(res.raiseNetGain, 0);
+      getEl('res-sal-raise-kept').textContent = Tax.formatPct(res.raiseKeptRatio, 1);
+      getEl('res-sal-new-net').textContent = Tax.formatILS(res.afterRaise.net, 0);
+
+      getEl('res-sal-taxable-income').textContent = Tax.formatILS(cur.taxableIncome, 0);
+      getEl('res-sal-zkifa').textContent = Tax.formatILS(cur.zkifaTotal, 0);
+      getEl('res-sal-income-tax').textContent = Tax.formatILS(cur.incomeTax, 0);
+      getEl('res-sal-bl').textContent = Tax.formatILS(cur.bituachLeumi, 0);
+      getEl('res-sal-health').textContent = Tax.formatILS(cur.healthTax, 0);
+      getEl('res-sal-emp-pension').textContent = Tax.formatILS(cur.employeePension, 0);
+      getEl('res-sal-emp-kh').textContent = Tax.formatILS(cur.employeeKh, 0);
+      getEl('res-sal-er-deposits').textContent = Tax.formatILS(cur.employerDepositsTotal, 0);
+      getEl('res-sal-marginal-agorot').textContent = Tax.formatNumber(res.marginalAgorot, 1) + ' אג\' נטו מכל שקל העלאה';
+
+      var hint = getEl('salary-tax-note');
+      if (res.aboveBlCeiling) {
+        hint.textContent = 'מדרגת מס שולית: ' + Tax.formatPct(cur.marginalItRate, 0) + ' · מעל תקרת ביטוח לאומי (' + Tax.formatILS(activeConstants.bituach_leumi_brackets[1].max, 0) + ')';
+      } else {
+        hint.textContent = 'מדרגת מס שולית: ' + Tax.formatPct(cur.marginalItRate, 0) + ' + ביטוח לאומי ובריאות: ' + Tax.formatPct(cur.marginalBlCombinedRate, 2);
+      }
+
+      var surtaxWarn = getEl('salary-surtax-warning');
+      if (res.inSurtax) {
+        surtaxWarn.hidden = false;
+        surtaxWarn.textContent = 'ההכנסה החייבת עוברת את סף מס היסף החודשי (' + Tax.formatILS(activeConstants.surtax_monthly_threshold, 0) + '), ולכן מדרגת המס כוללת תוספת של 3% מס יסף.';
+      } else {
+        surtaxWarn.hidden = true;
+      }
+    }
+
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+
+    Tax.loadConstants().then(function (c) {
+      activeConstants = c;
+      render();
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSalaryPage);
+    } else {
+      initSalaryPage();
+    }
+  }
+
+  var api = { calculateSalaryAndRaise: calculateSalaryAndRaise };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.Payslip101Salary = api;
+})(typeof window !== 'undefined' ? window : globalThis);
