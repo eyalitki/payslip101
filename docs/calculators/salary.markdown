@@ -2,14 +2,14 @@
 layout: default
 title: "מחשבון שכר ברוטו לנטו בישראל"
 description: 'מחשבון שכר ברוטו לנטו אינטראקטיבי לחישוב מס הכנסה, ביטוח לאומי, מס בריאות, פנסיה, קרן השתלמות וכמה נטו נשאר מכל העלאה בשכר – 100% מקומי בדפדפן'
-last_modified_at: 2026-12-04 16:55:00 +0200
+last_modified_at: 2026-12-05 11:55:00 +0200
 permalink: /calculators/salary/
 schema_type: WebApplication
 app_name: "מחשבון שכר ברוטו לנטו בישראל"
 image: /assets/images/og/calc-salary.png
 ---
 
-**מחשבון השכר ברוטו לנטו** מחשב את השכר הנקי שייכנס לבנק לפי מדרגות המס לשנת 2026, כולל מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זיכוי מס לפנסיה, זקיפות הטבה מעל התקרה וסימולציית העלאה בשכר. להסבר המלא על כל סעיפי התלוש, ראו את [סיכום תלוש השכר](/post/סיכום_תלוש_השכר/).
+**מחשבון השכר ברוטו לנטו** מחשב את השכר הנקי שייכנס לבנק לפי מדרגות המס לשנת 2026 (עם אפשרות לבחור גם שנות מס קודמות החל מ-2025), כולל מס הכנסה, נקודות זיכוי, ביטוח לאומי, ביטוח בריאות, זיכוי מס לפנסיה, זקיפות הטבה מעל התקרה וסימולציית העלאה בשכר. להסבר המלא על כל סעיפי התלוש, ראו את [סיכום תלוש השכר](/post/סיכום_תלוש_השכר/).
 
 החישוב מדמה חודש שכר רגיל לפי שיעורי הביטוח לשכיר תושב ישראל מגיל 18 עד גיל הפרישה. הוא מניח הפקדות לפנסיה ולפיצויים בשיעורים שמופיעים בפירוט, על השכר שהוזן לתנאים סוציאליים.
 
@@ -23,6 +23,13 @@ image: /assets/images/og/calc-salary.png
 
 <div class="calc-card">
   <form id="salary-calc-form" onsubmit="return false;">
+    <div class="calc-year-bar">
+      <label for="salary-tax-year">שנת מס לחישוב:</label>
+      <select id="salary-tax-year">
+        <option value="2026" selected>2026 (נוכחית)</option>
+        <option value="2025">2025</option>
+      </select>
+    </div>
     <div class="calc-grid">
       <div class="calc-field">
         <label for="salary-gross">שכר חודשי ברוטו לתנאים סוציאליים (ש"ח)</label>
@@ -82,6 +89,7 @@ image: /assets/images/og/calc-salary.png
 
   <div class="calc-warning calc-input-error" role="status" hidden>ערך חסר או לא תקין. בדקו את הערכים שהוזנו כדי לקבל תוצאה.</div>
   <div id="salary-surtax-warning" class="calc-warning" hidden></div>
+  <div id="salary-year-note" class="calc-info" hidden></div>
 
   <div class="calc-results-grid" aria-live="polite">
     <div class="calc-stat calc-stat-primary">

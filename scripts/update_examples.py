@@ -364,31 +364,50 @@ def _js_val(val: Any, min_decimals: int = 0) -> str:
     return str(val)
 
 
-def build_js_fallback_constants(c: dict[str, Any]) -> str:
-    lines = ["  var FALLBACK_CONSTANTS = {"]
+def _build_js_year_lines(c: dict[str, Any], indent: str) -> list[str]:
+    lines: list[str] = []
     for key in _JS_SCALAR_KEYS:
-        lines.append(f"    {key}: {_js_val(c[key])},")
+        lines.append(f"{indent}{key}: {_js_val(c[key])},")
 
-    lines.append("    income_tax_brackets: [")
+    lines.append(f"{indent}income_tax_brackets: [")
     it_items = []
     for b in c["income_tax_brackets"]:
         it_items.append(
-            f"      {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
+            f"{indent}  {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
             f"rate: {_js_val(b['rate'], 2)}, prior_tax: {_js_val(b['prior_tax'])} }}"
         )
     lines.append(",\n".join(it_items))
-    lines.append("    ],")
+    lines.append(f"{indent}],")
 
-    lines.append("    bituach_leumi_brackets: [")
+    lines.append(f"{indent}bituach_leumi_brackets: [")
     bl_items = []
     for b in c["bituach_leumi_brackets"]:
         bl_items.append(
-            f"      {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
+            f"{indent}  {{ min: {_js_val(b['min'])}, max: {_js_val(b['max'])}, "
             f"bl_rate: {_js_val(b['bl_rate'], 1)}, bl_prior: {_js_val(b['bl_prior'], 1 if b['bl_prior'] == 0 else 0)}, "
             f"health_rate: {_js_val(b['health_rate'], 1)}, health_prior: {_js_val(b['health_prior'], 1 if b['health_prior'] == 0 else 0)} }}"
         )
     lines.append(",\n".join(bl_items))
-    lines.append("    ]")
+    lines.append(f"{indent}]")
+    return lines
+
+
+def build_js_fallback_constants(c: dict[str, Any]) -> str:
+    lines = ["  var FALLBACK_CONSTANTS = {"]
+    lines.extend(_build_js_year_lines(c, "    "))
+
+    historical = c.get("historical_years") or {}
+    if historical:
+        lines[-1] = lines[-1] + ","
+        lines.append("    historical_years: {")
+        sorted_years = sorted(historical.keys(), key=lambda y: int(y), reverse=True)
+        for idx, yr in enumerate(sorted_years):
+            lines.append(f'      "{yr}": {{')
+            lines.extend(_build_js_year_lines(historical[yr], "        "))
+            closing = "      }," if idx < len(sorted_years) - 1 else "      }"
+            lines.append(closing)
+        lines.append("    }")
+
     lines.append("  };")
     return "\n".join(lines)
 
@@ -403,7 +422,7 @@ def sync_js_fallback_constants(c: dict[str, Any], js_path: Path, check_only: boo
     updated = FALLBACK_CONSTANTS_RE.sub(lambda _m: block, orig, count=1)
     if updated != orig:
         if not check_only:
-            js_path.write_text(updated, encoding="utf-8")
+            js_path.write_bytes(updated.replace("\r\n", "\n").encode("utf-8"))
         return True
     return False
 

@@ -544,3 +544,68 @@ test('share URL omits defaults, tracks modified fields, copies link, and reset r
     assert.equal(el.textContent, page.staticResDefaults[el.id]);
   }
 });
+
+test('tax_calc exposes supported years and resolves historical 2025 constants with fallback', () => {
+  assert.deepEqual(Tax.getSupportedYears(constants), [2026, 2025]);
+  const c2025 = Tax.getConstantsForYear(constants, 2025);
+  assert.equal(c2025.year, 2025);
+  assert.equal(c2025.bituach_leumi_brackets[1].max, 50695);
+  assert.equal(Tax.getConstantsForYear(constants, 2026).year, 2026);
+  assert.equal(Tax.getConstantsForYear(constants, 1999).year, 2026);
+
+  const sal2025 = calculateSalaryAndRaise({ grossMonthly: 25000, raiseAmount: 2000 }, c2025);
+  assert.equal(sal2025.current.incomeTax, 4654);
+  assert.equal(sal2025.current.bituachLeumi, 1350);
+  assert.equal(sal2025.current.healthTax, 1183);
+  assert.equal(sal2025.current.net, 15688);
+  assert.equal(sal2025.aboveBlCeiling, false);
+
+  const atCeil = calculateSalaryAndRaise({ grossMonthly: 50000, khMode: 'none' }, c2025);
+  assert.equal(atCeil.aboveBlCeiling, true);
+});
+
+test('Salary calculator switches tax years, syncs URL ?year=, and resets to default year', async () => {
+  const page = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
+    pathname: '/calculators/salary/'
+  });
+  assert.equal(page.get('salary-tax-year').value, '2026');
+  assert.equal(page.get('salary-year-note').hidden, true);
+  for (const el of page.resElements) {
+    assert.equal(el.textContent, page.staticResDefaults[el.id]);
+  }
+
+  page.setSelect('salary-tax-year', '2025');
+  assert.equal(normalizeBidi(page.get('res-sal-net').textContent), '15,688.00 ש"ח');
+  assert.equal(normalizeBidi(page.get('res-sal-income-tax').textContent), '4,654 ש"ח');
+  assert.equal(page.get('salary-year-note').hidden, false);
+  assert.equal(page.historyCalls.at(-1), '/calculators/salary/?year=2025');
+
+  page.setSelect('salary-tax-year', '2026');
+  assert.equal(page.get('salary-year-note').hidden, true);
+  for (const el of page.resElements) {
+    assert.equal(el.textContent, page.staticResDefaults[el.id]);
+  }
+  assert.equal(page.historyCalls.at(-1), '/calculators/salary/');
+
+  const hydrated2025 = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
+    pathname: '/calculators/salary/',
+    search: '?year=2025&gross=25000'
+  });
+  assert.equal(hydrated2025.get('salary-tax-year').value, '2025');
+  assert.equal(hydrated2025.get('salary-year-note').hidden, false);
+  assert.equal(normalizeBidi(hydrated2025.get('res-sal-net').textContent), '15,688.00 ש"ח');
+
+  const invalidYear = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
+    pathname: '/calculators/salary/',
+    search: '?year=1999'
+  });
+  assert.equal(invalidYear.get('salary-tax-year').value, '2026');
+  assert.equal(invalidYear.get('salary-year-note').hidden, true);
+
+  hydrated2025.click('calc-reset-btn');
+  assert.equal(hydrated2025.get('salary-tax-year').value, '2026');
+  assert.equal(hydrated2025.get('salary-year-note').hidden, true);
+  for (const el of hydrated2025.resElements) {
+    assert.equal(el.textContent, hydrated2025.staticResDefaults[el.id]);
+  }
+});

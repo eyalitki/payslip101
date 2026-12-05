@@ -53,8 +53,9 @@
     var form = document.getElementById('salary-calc-form');
     if (!form) return;
 
-    var activeConstants = Tax.FALLBACK_CONSTANTS;
+    var constantsBundle = Tax.FALLBACK_CONSTANTS;
     var FIELD_SPECS = [
+      { param: 'year', id: 'salary-tax-year', type: 'select' },
       { param: 'gross', id: 'salary-gross', type: 'number' },
       { param: 'raise', id: 'salary-raise', type: 'number' },
       { param: 'cp', id: 'salary-credit-points', type: 'number' },
@@ -95,6 +96,33 @@
     }
 
     function render() {
+      var yearEl = getEl('salary-tax-year');
+      var selectedYear = yearEl ? yearEl.value : constantsBundle.year;
+      var activeConstants = Tax.getConstantsForYear(constantsBundle, selectedYear);
+
+      var khSelect = getEl('salary-kh-mode');
+      if (khSelect && khSelect.options) {
+        var khCapText = Tax.formatILS(activeConstants.keren_hishtalmut_cap, 0);
+        for (var i = 0; i < khSelect.options.length; i++) {
+          var opt = khSelect.options[i];
+          if (opt.value === 'full') {
+            opt.textContent = 'מלוא השכר (כולל הטבה חייבת מעל ' + khCapText + ')';
+          } else if (opt.value === 'capped') {
+            opt.textContent = 'עד תקרת המס בלבד (' + khCapText + ' – ללא זקיפה)';
+          }
+        }
+      }
+
+      var yearNote = getEl('salary-year-note');
+      if (yearNote) {
+        if (Number(activeConstants.year) !== Number(constantsBundle.year)) {
+          yearNote.hidden = false;
+          yearNote.textContent = 'מציג חישוב לפי נתוני שנת המס ' + activeConstants.year + '. ההסברים והדוגמאות שבהמשך העמוד מבוססים על שנת המס ' + constantsBundle.year + '.';
+        } else {
+          yearNote.hidden = true;
+        }
+      }
+
       var inputs = readInputs();
       var customWrap = getEl('salary-kh-custom-wrap');
       if (customWrap) {
@@ -163,7 +191,7 @@
     form.addEventListener('change', render);
 
     Tax.loadConstants().then(function (c) {
-      activeConstants = c;
+      constantsBundle = c;
       render();
     });
   }

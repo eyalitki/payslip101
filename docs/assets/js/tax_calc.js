@@ -35,7 +35,45 @@
       { min: 0, max: 7703, bl_rate: 0.0104, bl_prior: 0.0, health_rate: 0.0323, health_prior: 0.0 },
       { min: 7703, max: 51910, bl_rate: 0.07, bl_prior: 80.1112, health_rate: 0.0517, health_prior: 248.8069 },
       { min: 51910, max: null, bl_rate: 0.0, bl_prior: 3174.6012, health_rate: 0.0, health_prior: 2534.3088 }
-    ]
+    ],
+    historical_years: {
+      "2025": {
+        year: 2025,
+        credit_point_monthly: 242,
+        pension_credit_income_cap: 9700,
+        pension_credit_employee_cap: 679,
+        pension_credit_rate: 0.35,
+        pension_salary_cap: 26210,
+        pension_employer_tax_cap_salary: 33290,
+        pension_employer_max_rate_for_cap: 0.075,
+        keren_hishtalmut_cap: 15712,
+        severance_monthly_cap: 44100,
+        employee_pension_rate: 0.06,
+        employer_pension_rate: 0.065,
+        employer_severance_rate: 0.08333333333333333,
+        employee_kh_rate: 0.025,
+        employer_kh_rate: 0.075,
+        surtax_annual_threshold: 721560,
+        surtax_monthly_threshold: 60130,
+        surtax_rate: 0.03,
+        surtax_capital_extra_rate: 0.02,
+        capital_gains_rate: 0.25,
+        income_tax_brackets: [
+          { min: 0, max: 7010, rate: 0.10, prior_tax: 0 },
+          { min: 7010, max: 10060, rate: 0.14, prior_tax: 701 },
+          { min: 10060, max: 16150, rate: 0.20, prior_tax: 1128 },
+          { min: 16150, max: 22440, rate: 0.31, prior_tax: 2346 },
+          { min: 22440, max: 46690, rate: 0.35, prior_tax: 4295.9 },
+          { min: 46690, max: 60130, rate: 0.47, prior_tax: 12783.4 },
+          { min: 60130, max: null, rate: 0.50, prior_tax: 19100.2 }
+        ],
+        bituach_leumi_brackets: [
+          { min: 0, max: 7522, bl_rate: 0.0104, bl_prior: 0.0, health_rate: 0.0323, health_prior: 0.0 },
+          { min: 7522, max: 50695, bl_rate: 0.07, bl_prior: 78.2288, health_rate: 0.0517, health_prior: 242.9606 },
+          { min: 50695, max: null, bl_rate: 0.0, bl_prior: 3100.3388, health_rate: 0.0, health_prior: 2475.0047 }
+        ]
+      }
+    }
   };
 
   function excelRound(value, digits) {
@@ -270,6 +308,42 @@
       });
     }
     return valid;
+  }
+
+  function getSupportedYears(constants) {
+    var c = constants || FALLBACK_CONSTANTS;
+    var seen = {};
+    var years = [];
+    if (c.year !== undefined && c.year !== null) {
+      var mainYear = Number(c.year);
+      if (isFinite(mainYear) && !seen[mainYear]) {
+        seen[mainYear] = true;
+        years.push(mainYear);
+      }
+    }
+    if (c.historical_years && typeof c.historical_years === 'object') {
+      Object.keys(c.historical_years).forEach(function (key) {
+        var yr = Number(key);
+        if (isFinite(yr) && !seen[yr]) {
+          seen[yr] = true;
+          years.push(yr);
+        }
+      });
+    }
+    years.sort(function (a, b) { return b - a; });
+    return years;
+  }
+
+  function getConstantsForYear(constants, year) {
+    var c = constants || FALLBACK_CONSTANTS;
+    if (year === undefined || year === null || year === '') return c;
+    var target = Number(year);
+    if (!isFinite(target) || target === Number(c.year)) return c;
+    var key = String(target);
+    if (c.historical_years && Object.prototype.hasOwnProperty.call(c.historical_years, key)) {
+      return c.historical_years[key];
+    }
+    return c;
   }
 
   function loadConstants() {
@@ -526,6 +600,8 @@
     calculateEquityTaxes: calculateEquityTaxes,
     showCalculatorInputState: showCalculatorInputState,
     loadConstants: loadConstants,
+    getSupportedYears: getSupportedYears,
+    getConstantsForYear: getConstantsForYear,
     formatNumber: formatNumber,
     formatILS: formatILS,
     formatUSD: formatUSD,

@@ -47,5 +47,45 @@
     { "year": 2020, "monthly": 219 },
     { "year": 2019, "monthly": 218 },
     { "year": 2018, "monthly": 216 }
-  ]
+  ],
+  "historical_years": {
+    "2025": {
+      "year": 2025,
+      "credit_point_monthly": 242,
+      "avg_wage_income_tax": 13316,
+      "avg_wage_bituach_leumi": 12536,
+      "pension_credit_income_cap": 9700,
+      "pension_credit_employee_cap": 679,
+      "pension_credit_rate": 0.35,
+      "pension_salary_cap": 26210,
+      "pension_employer_tax_cap_salary": 33290,
+      "pension_employer_max_rate_for_cap": 0.075,
+      "keren_hishtalmut_cap": 15712,
+      "severance_monthly_cap": 44100,
+      "employee_pension_rate": 0.06,
+      "employer_pension_rate": 0.065,
+      "employer_severance_rate": 0.08333333333333333,
+      "employee_kh_rate": 0.025,
+      "employer_kh_rate": 0.075,
+      "surtax_annual_threshold": 721560,
+      "surtax_monthly_threshold": 60130,
+      "surtax_rate": 0.03,
+      "surtax_capital_extra_rate": 0.02,
+      "capital_gains_rate": 0.25,
+      "income_tax_brackets": [
+        { "min": 0, "max": 7010, "rate": 0.10, "prior_tax": 0 },
+        { "min": 7010, "max": 10060, "rate": 0.14, "prior_tax": 701 },
+        { "min": 10060, "max": 16150, "rate": 0.20, "prior_tax": 1128 },
+        { "min": 16150, "max": 22440, "rate": 0.31, "prior_tax": 2346 },
+        { "min": 22440, "max": 46690, "rate": 0.35, "prior_tax": 4295.9 },
+        { "min": 46690, "max": 60130, "rate": 0.47, "prior_tax": 12783.4 },
+        { "min": 60130, "max": null, "rate": 0.50, "prior_tax": 19100.2 }
+      ],
+      "bituach_leumi_brackets": [
+        { "min": 0, "max": 7522, "bl_rate": 0.0104, "bl_prior": 0, "health_rate": 0.0323, "health_prior": 0 },
+        { "min": 7522, "max": 50695, "bl_rate": 0.07, "bl_prior": 78.2288, "health_rate": 0.0517, "health_prior": 242.9606 },
+        { "min": 50695, "max": null, "bl_rate": 0.0, "bl_prior": 3100.3388, "health_rate": 0.0, "health_prior": 2475.0047 }
+      ]
+    }
+  }
 }
