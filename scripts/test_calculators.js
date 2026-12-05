@@ -644,17 +644,18 @@ test('calculators hydrate from URL hash fragments and prioritize hash over legac
   assert.equal(rsu.get('res-rsu-insurance-ils').textContent, 'לא נכלל');
 });
 
-test('analytics_events.js sanitizes page_location on calculator pages and preserves non-calculator pages', () => {
+test('analytics_events.js tracks targeted links, middle-clicks, and nested elements while sanitizing calculator page_location', () => {
   const analyticsSrc = fs.readFileSync(path.join(REPO_ROOT, 'docs/assets/js/analytics_events.js'), 'utf8');
 
   function mountAnalytics(loc) {
     const gtagCalls = [];
-    let clickHandler = null;
+    const handlers = {};
     const sandbox = {
+      URL,
       document: {
         readyState: 'complete',
         addEventListener(eventName, handler) {
-          if (eventName === 'click') clickHandler = handler;
+          handlers[eventName] = handler;
         }
       },
       location: loc,
@@ -666,18 +667,28 @@ test('analytics_events.js sanitizes page_location on calculator pages and preser
     sandbox.globalThis = sandbox;
     vm.createContext(sandbox);
     vm.runInContext(analyticsSrc, sandbox, { filename: 'analytics_events.js' });
+
+    function makeAnchor(href) {
+      return {
+        tagName: 'A',
+        getAttribute(attr) {
+          return attr === 'href' ? href : null;
+        }
+      };
+    }
+
     return {
       api: sandbox.Payslip101Analytics,
       gtagCalls,
-      clickHref(href) {
-        clickHandler({
-          target: {
-            tagName: 'A',
-            getAttribute(attr) {
-              return attr === 'href' ? href : null;
-            }
-          }
-        });
+      clickHref(href, nested) {
+        const anchor = makeAnchor(href);
+        const target = nested ? { tagName: 'IMG', parentElement: anchor } : anchor;
+        handlers.click({ target });
+      },
+      auxClickHref(href, button, nested) {
+        const anchor = makeAnchor(href);
+        const target = nested ? { tagName: 'IMG', parentElement: anchor } : anchor;
+        handlers.auxclick({ target, button });
       }
     };
   }
@@ -698,22 +709,57 @@ test('analytics_events.js sanitizes page_location on calculator pages and preser
     }
   ]);
 
+  // Outbound click from a calculator page still sanitizes page_location
+  onCalc.clickHref('https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy');
+  assert.deepEqual(JSON.parse(JSON.stringify(onCalc.gtagCalls[1])), [
+    'event',
+    'sheets_copy_click',
+    {
+      link_type: 'copy',
+      page_path: '/calculators/salary/',
+      transport_type: 'beacon',
+      page_location: 'https://www.payslip101.info/calculators/salary/'
+    }
+  ]);
+
   const onPost = mountAnalytics({
     origin: 'https://www.payslip101.info',
     pathname: '/post/example/',
     search: '?utm_source=telegram',
     hash: ''
   });
-  onPost.api.track('sheets_copy_click', { link_type: 'copy', page_path: '/post/example/' });
-  assert.deepEqual(JSON.parse(JSON.stringify(onPost.gtagCalls[0])), [
-    'event',
-    'sheets_copy_click',
-    { link_type: 'copy', page_path: '/post/example/' }
-  ]);
+  onPost.clickHref('https://docs.google.com/spreadsheets/d/1eLogjGp_J_lCY8TWdk6whWNCb-JdGE8FUvhvFUmmhX4/copy');
+  onPost.clickHref('https://drive.google.com/drive/folders/1JZmJg2pkD97mQ_fJOBcbuyMOiO_fFsCr?usp=sharing');
+  onPost.clickHref('https://www.linkedin.com/in/eyal-itkin-22387014a/');
+  onPost.clickHref('https://github.com/eyalitki', true);
+  onPost.clickHref('https://github.com/eyalitki/payslip101');
+  onPost.clickHref('https://github.com/eyalitki/payslip101/blob/main/docs/assets/data/tax_constants.json');
+  onPost.clickHref('https://t.me/payslip101', true);
+  onPost.clickHref('https://t.me/payslip101/123');
+  onPost.auxClickHref('https://t.me/payslip101/456', 1);
+  onPost.auxClickHref('https://t.me/payslip101/789', 2); // right-click ignored
   onPost.clickHref('/calculators/espp/#gross=36000&pct=15');
   onPost.clickHref('/calculators/salary/?gross=48000&raise=2000');
-  assert.equal(onPost.gtagCalls[1][2].target_calculator, '/calculators/espp/');
-  assert.equal(onPost.gtagCalls[2][2].target_calculator, '/calculators/salary/');
+
+  // External reference links and non-project GitHub/Telegram targets emit nothing
+  onPost.clickHref('https://www.gov.il/he/service/tax-simulator');
+  onPost.clickHref('https://www.btl.gov.il/');
+  onPost.clickHref('https://github.com/other/repo');
+  onPost.clickHref('https://t.me/otherchannel');
+
+  assert.deepEqual(JSON.parse(JSON.stringify(onPost.gtagCalls)), [
+    ['event', 'sheets_copy_click', { link_type: 'copy', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'sheets_folder_click', { link_type: 'folder', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'linkedin_click', { page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'github_click', { link_type: 'profile', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'github_click', { link_type: 'repo', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'github_click', { link_type: 'source_file', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'telegram_click', { link_type: 'group', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'telegram_click', { link_type: 'message', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'telegram_click', { link_type: 'message', page_path: '/post/example/', transport_type: 'beacon' }],
+    ['event', 'calculator_cta_click', { target_calculator: '/calculators/espp/', from_path: '/post/example/' }],
+    ['event', 'calculator_cta_click', { target_calculator: '/calculators/salary/', from_path: '/post/example/' }]
+  ]);
 });
 
 test('default.html GA4 config script redacts calculator query/hash from page_location and page_referrer', () => {
