@@ -177,7 +177,11 @@
       if (shareCtrl) shareCtrl.syncUrl(true);
     }
 
-    Tax.applyQueryParams(FIELD_SPECS, root.location ? root.location.search : '');
+    Tax.applyQueryParams(
+      FIELD_SPECS,
+      root.location ? root.location.search : '',
+      root.location ? root.location.hash : ''
+    );
     shareCtrl = Tax.setupCalculatorShare({
       calcName: 'salary',
       form: form,

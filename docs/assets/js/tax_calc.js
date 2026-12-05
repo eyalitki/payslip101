@@ -403,10 +403,11 @@
     return false;
   }
 
-  function applyQueryParams(fieldSpecs, searchStr) {
-    var URLSearch = root.URLSearchParams || (typeof URLSearchParams === 'function' ? URLSearchParams : null);
-    if (!URLSearch || !searchStr || typeof document === 'undefined') return false;
-    var params = new URLSearch(searchStr);
+  function applyParamString(fieldSpecs, rawStr, prefix, URLSearch) {
+    if (!rawStr) return false;
+    var cleaned = rawStr.charAt(0) === prefix ? rawStr.slice(1) : rawStr;
+    if (!cleaned) return false;
+    var params = new URLSearch(cleaned);
     var applied = false;
     for (var i = 0; i < fieldSpecs.length; i++) {
       var spec = fieldSpecs[i];
@@ -436,6 +437,14 @@
       }
     }
     return applied;
+  }
+
+  function applyQueryParams(fieldSpecs, searchStr, hashStr) {
+    var URLSearch = root.URLSearchParams || (typeof URLSearchParams === 'function' ? URLSearchParams : null);
+    if (!URLSearch || typeof document === 'undefined') return false;
+    var appliedSearch = applyParamString(fieldSpecs, searchStr, '?', URLSearch);
+    var appliedHash = applyParamString(fieldSpecs, hashStr, '#', URLSearch);
+    return appliedSearch || appliedHash;
   }
 
   function buildShareUrl(baseUrl, fieldSpecs, defaults) {
@@ -469,7 +478,7 @@
         }
       }
     }
-    return pairs.length ? baseUrl + '?' + pairs.join('&') : baseUrl;
+    return pairs.length ? baseUrl + '#' + pairs.join('&') : baseUrl;
   }
 
   function copyTextToClipboard(text) {

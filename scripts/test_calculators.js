@@ -224,7 +224,8 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath, opts = {}
   const locationObj = {
     origin: opts.origin || 'https://www.payslip101.info',
     pathname: opts.pathname || '/calculators/test/',
-    search: opts.search || ''
+    search: opts.search || '',
+    hash: opts.hash || ''
   };
   const sandbox = {
     document: mockDocument,
@@ -234,8 +235,9 @@ async function mountCalculatorPage(markdownRelPath, calcScriptRelPath, opts = {}
     history: {
       replaceState(_state, _title, nextUrl) {
         historyCalls.push(nextUrl);
-        const qIdx = String(nextUrl).indexOf('?');
-        locationObj.search = qIdx !== -1 ? String(nextUrl).slice(qIdx) : '';
+        const parsed = new URL(String(nextUrl), locationObj.origin);
+        locationObj.search = parsed.search;
+        locationObj.hash = parsed.hash;
       }
     },
     navigator: {
@@ -529,11 +531,11 @@ test('share URL omits defaults, tracks modified fields, copies link, and reset r
 
   page.setValue('espp-gross', '36000');
   page.setChecked('espp-include-bl', false);
-  assert.equal(page.historyCalls.at(-1), '/calculators/espp/?gross=36000&bl=0');
+  assert.equal(page.historyCalls.at(-1), '/calculators/espp/#gross=36000&bl=0');
 
   page.click('calc-share-btn');
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(page.copiedTexts[1], 'https://www.payslip101.info/calculators/espp/?gross=36000&bl=0');
+  assert.equal(page.copiedTexts[1], 'https://www.payslip101.info/calculators/espp/#gross=36000&bl=0');
 
   page.click('calc-reset-btn');
   assert.equal(page.historyCalls.at(-1), '/calculators/espp/');
@@ -564,7 +566,7 @@ test('tax_calc exposes supported years and resolves historical 2025 constants wi
   assert.equal(atCeil.aboveBlCeiling, true);
 });
 
-test('Salary calculator switches tax years, syncs URL ?year=, and resets to default year', async () => {
+test('Salary calculator switches tax years, syncs URL #year=, and resets to default year', async () => {
   const page = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
     pathname: '/calculators/salary/'
   });
@@ -578,7 +580,7 @@ test('Salary calculator switches tax years, syncs URL ?year=, and resets to defa
   assert.equal(normalizeBidi(page.get('res-sal-net').textContent), '15,688.00 ש"ח');
   assert.equal(normalizeBidi(page.get('res-sal-income-tax').textContent), '4,654 ש"ח');
   assert.equal(page.get('salary-year-note').hidden, false);
-  assert.equal(page.historyCalls.at(-1), '/calculators/salary/?year=2025');
+  assert.equal(page.historyCalls.at(-1), '/calculators/salary/#year=2025');
 
   page.setSelect('salary-tax-year', '2026');
   assert.equal(page.get('salary-year-note').hidden, true);
@@ -608,4 +610,166 @@ test('Salary calculator switches tax years, syncs URL ?year=, and resets to defa
   for (const el of hydrated2025.resElements) {
     assert.equal(el.textContent, hydrated2025.staticResDefaults[el.id]);
   }
+});
+
+test('calculators hydrate from URL hash fragments and prioritize hash over legacy query params', async () => {
+  const sal = await mountCalculatorPage('docs/calculators/salary.markdown', 'docs/assets/js/salary_calculator.js', {
+    pathname: '/calculators/salary/',
+    search: '?gross=30000&raise=1000',
+    hash: '#gross=50000&kh=custom&kh_pct=80'
+  });
+  assert.equal(sal.errorBanner.hidden, true);
+  assert.equal(sal.get('salary-gross').value, '50000');
+  assert.equal(sal.get('salary-raise').value, '1000');
+  assert.equal(sal.get('salary-kh-mode').value, 'custom');
+  assert.equal(sal.get('salary-kh-custom-pct').value, '80');
+
+  const espp = await mountCalculatorPage('docs/calculators/espp.markdown', 'docs/assets/js/espp_calculator.js', {
+    pathname: '/calculators/espp/',
+    hash: '#gross=36000&pct=15&lookback=0'
+  });
+  assert.equal(espp.errorBanner.hidden, true);
+  assert.equal(espp.get('espp-gross').value, '36000');
+  assert.equal(espp.get('espp-contrib-pct').value, '15');
+  assert.equal(espp.get('espp-lookback').checked, false);
+
+  const rsu = await mountCalculatorPage('docs/calculators/rsu.markdown', 'docs/assets/js/rsu_calculator.js', {
+    pathname: '/calculators/rsu/',
+    hash: '#gross=45000&shares=600&bl=0'
+  });
+  assert.equal(rsu.errorBanner.hidden, true);
+  assert.equal(rsu.get('rsu-gross').value, '45000');
+  assert.equal(rsu.get('rsu-shares').value, '600');
+  assert.equal(rsu.get('rsu-include-bl').checked, false);
+  assert.equal(rsu.get('res-rsu-insurance-ils').textContent, 'לא נכלל');
+});
+
+test('analytics_events.js sanitizes page_location on calculator pages and preserves non-calculator pages', () => {
+  const analyticsSrc = fs.readFileSync(path.join(REPO_ROOT, 'docs/assets/js/analytics_events.js'), 'utf8');
+
+  function mountAnalytics(loc) {
+    const gtagCalls = [];
+    let clickHandler = null;
+    const sandbox = {
+      document: {
+        readyState: 'complete',
+        addEventListener(eventName, handler) {
+          if (eventName === 'click') clickHandler = handler;
+        }
+      },
+      location: loc,
+      gtag(...args) {
+        gtagCalls.push(args);
+      }
+    };
+    sandbox.window = sandbox;
+    sandbox.globalThis = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(analyticsSrc, sandbox, { filename: 'analytics_events.js' });
+    return {
+      api: sandbox.Payslip101Analytics,
+      gtagCalls,
+      clickHref(href) {
+        clickHandler({
+          target: {
+            tagName: 'A',
+            getAttribute(attr) {
+              return attr === 'href' ? href : null;
+            }
+          }
+        });
+      }
+    };
+  }
+
+  const onCalc = mountAnalytics({
+    origin: 'https://www.payslip101.info',
+    pathname: '/calculators/salary/',
+    search: '?gross=48000&raise=2000',
+    hash: '#gross=48000'
+  });
+  onCalc.api.track('calculator_interact', { calculator: 'salary' });
+  assert.deepEqual(JSON.parse(JSON.stringify(onCalc.gtagCalls[0])), [
+    'event',
+    'calculator_interact',
+    {
+      calculator: 'salary',
+      page_location: 'https://www.payslip101.info/calculators/salary/'
+    }
+  ]);
+
+  const onPost = mountAnalytics({
+    origin: 'https://www.payslip101.info',
+    pathname: '/post/example/',
+    search: '?utm_source=telegram',
+    hash: ''
+  });
+  onPost.api.track('sheets_copy_click', { link_type: 'copy', page_path: '/post/example/' });
+  assert.deepEqual(JSON.parse(JSON.stringify(onPost.gtagCalls[0])), [
+    'event',
+    'sheets_copy_click',
+    { link_type: 'copy', page_path: '/post/example/' }
+  ]);
+  onPost.clickHref('/calculators/espp/#gross=36000&pct=15');
+  onPost.clickHref('/calculators/salary/?gross=48000&raise=2000');
+  assert.equal(onPost.gtagCalls[1][2].target_calculator, '/calculators/espp/');
+  assert.equal(onPost.gtagCalls[2][2].target_calculator, '/calculators/salary/');
+});
+
+test('default.html GA4 config script redacts calculator query/hash from page_location and page_referrer', () => {
+  const layoutHtml = fs.readFileSync(path.join(REPO_ROOT, 'docs/_layouts/default.html'), 'utf8');
+  const scriptMatch = layoutHtml.match(/<script>\s*(window\.dataLayer[\s\S]*?gtag\('config',\s*'G-V55687XNVG'[\s\S]*?)<\/script>/);
+  assert.ok(scriptMatch, 'Expected inline GA4 config script in docs/_layouts/default.html');
+  const scriptSrc = scriptMatch[1];
+
+  function runGaConfig(loc, referrer) {
+    const configCalls = [];
+    const sandbox = {
+      URL,
+      window: null,
+      document: { referrer },
+      location: loc
+    };
+    sandbox.window = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(scriptSrc, sandbox, { filename: 'default.html#ga4' });
+    const realGtag = sandbox.gtag;
+    assert.equal(typeof realGtag, 'function');
+    for (const entry of sandbox.dataLayer) {
+      if (entry[0] === 'config') {
+        configCalls.push({ id: entry[1], config: entry[2] });
+      }
+    }
+    return configCalls;
+  }
+
+  const calcVisit = runGaConfig({
+    origin: 'https://www.payslip101.info',
+    pathname: '/calculators/salary/',
+    search: '?gross=48000&raise=2000',
+    hash: '#foo=bar'
+  }, '');
+  assert.equal(calcVisit.length, 1);
+  assert.equal(calcVisit[0].id, 'G-V55687XNVG');
+  assert.deepEqual(JSON.parse(JSON.stringify(calcVisit[0].config)), {
+    page_location: 'https://www.payslip101.info/calculators/salary/'
+  });
+
+  const postFromCalc = runGaConfig({
+    origin: 'https://www.payslip101.info',
+    pathname: '/post/example/',
+    search: '',
+    hash: ''
+  }, 'https://www.payslip101.info/calculators/salary/?gross=48000');
+  assert.deepEqual(JSON.parse(JSON.stringify(postFromCalc[0].config)), {
+    page_referrer: 'https://www.payslip101.info/calculators/salary/'
+  });
+
+  const postFromExternal = runGaConfig({
+    origin: 'https://www.payslip101.info',
+    pathname: '/post/example/',
+    search: '?utm_source=telegram',
+    hash: ''
+  }, 'https://www.google.com/search?q=payslip101');
+  assert.deepEqual(JSON.parse(JSON.stringify(postFromExternal[0].config)), {});
 });

@@ -16,7 +16,28 @@
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
-      gtag('config', 'G-V55687XNVG');
+      (function () {
+        function sanitizeCalculatorUrl(rawUrl) {
+          try {
+            var u = new URL(rawUrl, window.location.origin);
+            if (u.origin === window.location.origin && u.pathname.indexOf('/calculators/') === 0) {
+              return u.origin + u.pathname;
+            }
+          } catch (e) {}
+          return rawUrl;
+        }
+        var config = {};
+        if (window.location && window.location.pathname && window.location.pathname.indexOf('/calculators/') === 0) {
+          config.page_location = window.location.origin + window.location.pathname;
+        }
+        if (document.referrer) {
+          var cleanReferrer = sanitizeCalculatorUrl(document.referrer);
+          if (cleanReferrer !== document.referrer) {
+            config.page_referrer = cleanReferrer;
+          }
+        }
+        gtag('config', 'G-V55687XNVG', config);
+      })();
     </script>
     <script defer src="/assets/js/analytics_events.js"></script>
   </head>
